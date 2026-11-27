@@ -1,0 +1,40 @@
+import { QuadStore, parseTurtleFile, parseTurtleText, mergeStores } from './parse.js';
+import { mapToOntouml, type MapOptions } from './map.js';
+import type { ProjectJSON } from './types.js';
+
+export { QuadStore, parseTurtleFile, parseTurtleText, mergeStores } from './parse.js';
+export { mapToOntouml } from './map.js';
+export type { ProjectJSON, ClassJSON, RelationJSON, GeneralizationJSON, GeneralizationSetJSON, PropertyJSON, LiteralJSON, PackageJSON } from './types.js';
+export type { MapOptions } from './map.js';
+export { createDiagram, selectView } from './diagram.js';
+export type { Diagram, DiagramNode, DiagramEdge, DiagramSet, Diagnostic } from './diagram.js';
+export { renderSvg, diagramToDot } from './render.js';
+export { renderHtml } from './html.js';
+export type { RenderedView } from './html.js';
+
+export interface TransformOptions extends MapOptions {
+  /** Optional base IRI used when parsing Turtle. */
+  baseIri?: string;
+}
+
+/** Load TTL file paths into a single merged quad store. */
+export function loadStores(files: string[], baseIri?: string): QuadStore {
+  return mergeStores(files.map((f) => parseTurtleFile(f, baseIri)));
+}
+
+/**
+ * Transform one or more gUFO Turtle files (or a preloaded store) into an
+ * OntoUML Project JSON suitable for `tonto-cli import`.
+ */
+export function transformGufoToOntouml(
+  input: string[] | QuadStore,
+  opts: TransformOptions,
+): ProjectJSON {
+  const store = Array.isArray(input) ? loadStores(input, opts.baseIri) : input;
+  return mapToOntouml(store, opts);
+}
+
+/** Transform a Turtle text directly (useful for tests and REPLs). */
+export function transformTurtleText(text: string, opts: TransformOptions): ProjectJSON {
+  return mapToOntouml(parseTurtleText(text, opts.baseIri), opts);
+}

@@ -1,0 +1,691 @@
+@prefix sgml: <https://hiltonroscoe.com/ns/gufo/sgml#> .
+@prefix gufo: <http://purl.org/nemo/gufo#> .
+@prefix co:   <http://purl.org/co/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+
+<https://hiltonroscoe.com/ns/gufo/sgml#declarative-core> a owl:Ontology ;
+    owl:imports <https://hiltonroscoe.com/ns/gufo/sgml#> ,
+                <http://purl.org/nemo/gufo#> ,
+                <http://purl.org/co> ;
+    dc:title "gUFO-SGML DTD Declarative Core — Content Model Structure"@en ;
+    dct:created "2026-08-30"^^xsd:date ;
+    rdfs:comment """
+        Phase 2 — DTD declarative core (UFO-A).
+
+        This module axiomatizes the SGML content model (clause 11.2.4) as a
+        tree of model groups and content tokens, with ordered sequence positions
+        provided by the Collections Ontology (Ciccarese & Peroni 2014,
+        doi:10.3233/SW-130121). It covers element type declarations (11.2),
+        the content model structure (11.2.4: model groups, connectors, occurrence
+        indicators, primitive content tokens), exceptions (11.2.5: inclusions
+        and exclusions), declared content (11.2.3), ATTLIST (11.3), entity
+        declarations (10.5), notation declarations (11.4), marked section
+        declarations (10.4), short reference mapping/use (11.5-11.6), and link
+        process definitions (12).
+
+        CONTENT-MODEL REPRESENTATION DECISION (settled): option (B) reified
+        sequence positions via reuse of the Collections Ontology. A
+        sgml:ModelGroup has a co:List of its child content tokens; each
+        co:ListItem carries a co:index (integer position, enabling SPARQL
+        ORDER BY) and a co:itemContent pointing to the child sgml:ContentToken.
+        The group-tree structure — seq/choice/and connectors, occurrence
+        indicators, exceptions — is modeled in this ontology on top of CO's
+        ordered positions. CO's co:List is linear (functional linking
+        properties), which is sufficient because a content-token sequence
+        within a model group is linear.
+
+        TYPE/TOKEN DECISION APPLICATION: connectors (seq/and/or), occurrence
+        indicators (opt/plus/rep), and declared-content keywords (ANY/CDATA/
+        RCDATA/EMPTY) are bounded enumerations, modeled class-based (option A):
+        the enumeration is an owl:Class closed by owl:oneOf, and the specific
+        values are individuals instantiating it. Element types and document
+        types remain powertypes (option B, from Phase 1).
+
+        In-scope clauses: 10.1, 11.2, 11.2.3-11.2.5, 11.3, 10.5, 11.4, 10.4,
+        11.5-11.6, 12; Annex B.4-B.6, H.
+    """@en .
+
+# ===========================================================================
+# Bounded enumerations (class-based, option A per type/token decision)
+# ===========================================================================
+
+# --- Connector (11.2.4.1, production [131]) --------------------------------
+sgml:Connector a owl:Class ;
+    rdfs:label "Connector"@en ;
+    skos:definition "A syntactic role that determines the ordering and selection among the content tokens of a model group: seq (all must occur in order), and (all must occur in any order), or (one and only one must occur)."@en ;
+    sgml:clauseNumber "11.2.4.1" ;
+    owl:oneOf ( sgml:seqConnector sgml:andConnector sgml:orConnector ) .
+
+sgml:seqConnector a sgml:Connector ;
+    rdfs:label "seq connector"@en ;
+    skos:definition "A connector signifying that all content tokens of the model group must occur, in the order entered."@en ;
+    sgml:tokenName "seq" .
+
+sgml:andConnector a sgml:Connector ;
+    rdfs:label "and connector"@en ;
+    skos:definition "A connector signifying that all content tokens of the model group must occur, in any order."@en ;
+    sgml:tokenName "and" .
+
+sgml:orConnector a sgml:Connector ;
+    rdfs:label "or connector"@en ;
+    skos:definition "A connector signifying that one and only one content token of the model group must occur."@en ;
+    sgml:tokenName "or" .
+
+# --- Occurrence Indicator (11.2.4.2, production [132]) ---------------------
+sgml:OccurrenceIndicator a owl:Class ;
+    rdfs:label "Occurrence Indicator"@en ;
+    skos:definition "A modifier of a content token that specifies the number of times the corresponding content must occur: opt (zero or one), plus (one or more), rep (zero or more). The absence of an occurrence indicator signifies that the content must occur once and only once (required)."@en ;
+    sgml:clauseNumber "11.2.4.2" ;
+    owl:oneOf ( sgml:optIndicator sgml:plusIndicator sgml:repIndicator ) .
+
+sgml:optIndicator a sgml:OccurrenceIndicator ;
+    rdfs:label "opt occurrence indicator"@en ;
+    skos:definition "An occurrence indicator signifying that the corresponding content is optional (zero or one time)."@en ;
+    sgml:tokenName "opt" .
+
+sgml:plusIndicator a sgml:OccurrenceIndicator ;
+    rdfs:label "plus occurrence indicator"@en ;
+    skos:definition "An occurrence indicator signifying that the corresponding content is required and repeatable (one or more times)."@en ;
+    sgml:tokenName "plus" .
+
+sgml:repIndicator a sgml:OccurrenceIndicator ;
+    rdfs:label "rep occurrence indicator"@en ;
+    skos:definition "An occurrence indicator signifying that the corresponding content is optional and repeatable (zero or more times)."@en ;
+    sgml:tokenName "rep" .
+
+# --- Declared Content (11.2.3, production [125]; ANY per 11.2.4) -----------
+sgml:DeclaredContent a owl:Class ;
+    rdfs:label "Declared Content"@en ;
+    skos:definition "A keyword specifying the nature of an element's content in lieu of a content model: CDATA (character data), RCDATA (replaceable character data), EMPTY (no content), or ANY (mixed content in which parsed character data and any element defined in the same DTD are allowed)."@en ;
+    sgml:clauseNumber "11.2.3" ;
+    owl:oneOf ( sgml:CDATAContent sgml:RCDATAContent sgml:EMPTYContent sgml:ANYContent ) .
+
+sgml:CDATAContent a sgml:DeclaredContent ;
+    rdfs:label "CDATA declared content"@en ;
+    skos:definition "A declared content keyword signifying that the content is character data."@en .
+
+sgml:RCDATAContent a sgml:DeclaredContent ;
+    rdfs:label "RCDATA declared content"@en ;
+    skos:definition "A declared content keyword signifying that the content is replaceable character data."@en .
+
+sgml:EMPTYContent a sgml:DeclaredContent ;
+    rdfs:label "EMPTY declared content"@en ;
+    skos:definition "A declared content keyword signifying that the content is empty."@en .
+
+sgml:ANYContent a sgml:DeclaredContent ;
+    rdfs:label "ANY declared content"@en ;
+    skos:definition "A declared content keyword signifying that the content is mixed content in which parsed character data and any element defined in the same document type definition are allowed."@en ;
+    sgml:clauseNumber "11.2.4" .
+
+# ===========================================================================
+# Content model tree structure (UFO-A abstract individuals)
+# ===========================================================================
+
+# --- Content Token (11.2.4, production [128]) ------------------------------
+# A content token is a node in the content model tree. It is either a
+# primitive content token (leaf) or a nested model group (subtree). Abstract.
+sgml:ContentToken a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    rdfs:label "Content Token"@en ;
+    skos:definition "A component of a model group that is either a primitive content token or a nested model group."@en ;
+    sgml:clauseNumber "11.2.4" ;
+    rdfs:comment "Abstract superclass. A content token may carry an occurrence indicator (opt/plus/rep); the absence of one signifies required (exactly once). The #PCDATA token is always regarded as having a rep occurrence indicator."@en .
+
+# --- Primitive Content Token (11.2.4, production [129]) --------------------
+sgml:PrimitiveContentToken a owl:Class ;
+    rdfs:subClassOf sgml:ContentToken ;
+    rdfs:label "Primitive Content Token"@en ;
+    skos:definition "A content token that is a leaf of the content model tree: an element token, a #PCDATA token, or a data tag group."@en ;
+    sgml:clauseNumber "11.2.4" ;
+    rdfs:comment "Per production [129] the three primitive content token kinds are mutually exclusive: a primitive content token is exactly one of element token, #PCDATA token, or data tag group. The pairwise disjointness is asserted below."@en .
+
+# The three primitive content token kinds are pairwise disjoint (production [129] mutual exclusivity).
+sgml:ElementToken owl:disjointWith sgml:PCDATAToken ,
+                                  sgml:DataTagGroup .
+sgml:PCDATAToken owl:disjointWith sgml:DataTagGroup .
+
+# --- Element Token (11.2.4, production [130]) ------------------------------
+# An element token references an element type (by generic identifier) and
+# carries an optional occurrence indicator.
+sgml:ElementToken a owl:Class ;
+    rdfs:subClassOf sgml:PrimitiveContentToken ;
+    rdfs:label "Element Token"@en ;
+    skos:definition "A primitive content token that references an element type by generic identifier and that may carry an occurrence indicator specifying how many times an instance of that element type may occur in the content."@en ;
+    sgml:clauseNumber "11.2.4" ;
+    rdfs:comment "The generic identifier referenced by an element token is an sgml:ElementType individual (the class-as-individual facet of the punned element type). The occurrence indicator is optional; its absence means the element must occur exactly once."@en .
+
+# --- PCDATA Token (11.2.4, production [129]) --------------------------------
+sgml:PCDATAToken a owl:Class ;
+    rdfs:subClassOf sgml:PrimitiveContentToken ;
+    rdfs:label "#PCDATA Token"@en ;
+    skos:definition "A primitive content token signifying that parsed character data is allowed at that position in the content model. It is always regarded as having a rep occurrence indicator."@en ;
+    sgml:clauseNumber "11.2.4" ;
+    sgml:tokenName "PCDATA" ;
+    rdfs:comment "If a #PCDATA token or a data tag group is present in a model group, the element's content is mixed content; if not, it is element content."@en .
+
+# --- Data Tag Group (11.2.4.4, production [133]) ---------------------------
+sgml:DataTagGroup a owl:Class ;
+    rdfs:subClassOf sgml:PrimitiveContentToken ;
+    rdfs:label "Data Tag Group"@en ;
+    skos:definition "A primitive content token that associates a data tag pattern with a target element type, interpreted as a seq group with two tokens: an element generic identifier followed by #PCDATA."@en ;
+    sgml:clauseNumber "11.2.4.4" ;
+    rdfs:comment "A data tag group can only be present in the base document type declaration. Its internal structure (data tag template group, padding template) is elaborated in a later Phase 2 iteration."@en .
+
+# --- Model Group (11.2.4, production [127]) --------------------------------
+# A model group is a tree node that contains content tokens connected by a
+# connector, with an optional occurrence indicator. It is itself a content
+# token (it can be nested within another model group).
+sgml:ModelGroup a owl:Class ;
+    rdfs:subClassOf sgml:ContentToken ;
+    rdfs:label "Model Group"@en ;
+    skos:definition "A component of a content model that specifies the order of occurrence of elements and character strings in an element's content, comprising content tokens connected by a single connector, with an optional occurrence indicator."@en ;
+    sgml:clauseNumber "11.2.4" ;
+    rdfs:comment "A model group's child content tokens are ordered via a co:List (sgml:hasChildList). Only one kind of connector can occur in a single model group, but a model group nested within it may have a different connector. The group-tree structure is modeled in this ontology; the ordered positions are provided by the Collections Ontology."@en .
+
+# ===========================================================================
+# Object properties — content model structure
+# ===========================================================================
+
+# A model group has exactly one connector.
+sgml:hasConnector a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has connector"@en ;
+    skos:definition "Relates a model group to the connector that determines the ordering and selection among its content tokens."@en ;
+    rdfs:domain sgml:ModelGroup ;
+    rdfs:range  sgml:Connector ;
+    sgml:clauseNumber "11.2.4.1" .
+
+# A content token may have an occurrence indicator (optional; absence = required).
+sgml:hasOccurrenceIndicator a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has occurrence indicator"@en ;
+    skos:definition "Relates a content token to its occurrence indicator, specifying how many times the corresponding content must occur. Absence signifies required (exactly once)."@en ;
+    rdfs:domain sgml:ContentToken ;
+    rdfs:range  sgml:OccurrenceIndicator ;
+    sgml:clauseNumber "11.2.4.2" .
+
+# An element token references exactly one element type (by generic identifier).
+sgml:referencesElementType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "references element type"@en ;
+    skos:definition "Relates an element token to the element type (generic identifier) that it references."@en ;
+    rdfs:domain sgml:ElementToken ;
+    rdfs:range  sgml:ElementType ;
+    sgml:clauseNumber "11.2.4" .
+
+# A model group's child content tokens are ordered via a Collections Ontology
+# co:List. Each co:ListItem in the list has a co:index (integer position) and
+# a co:itemContent (the child content token). This is the reified-sequence-
+# positions pattern (content-model decision, option B via CO reuse).
+sgml:hasChildList a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has child list"@en ;
+    skos:definition "Relates a model group to the Collections Ontology co:List that orderedly contains its child content tokens, each at a reified position (co:ListItem with co:index and co:itemContent)."@en ;
+    rdfs:domain sgml:ModelGroup ;
+    rdfs:range  co:List ;
+    sgml:clauseNumber "11.2.4" ;
+    rdfs:comment "This property is the integration point with the Collections Ontology. The co:List is a linear ordered collection of co:ListItem individuals; each ListItem's co:itemContent is a sgml:ContentToken, and co:index gives the integer position enabling SPARQL ORDER BY."@en .
+
+# ===========================================================================
+# Element Type Declaration (11.2, production [116])
+# ===========================================================================
+
+# An element type declaration is a markup declaration that formally specifies
+# the content model and omitted-tag minimization for one or more element types.
+sgml:ElementTypeDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Element Type Declaration"@en ;
+    skos:definition "A markup declaration that contains the formal specification of the part of an element type definition that deals with the content and markup minimization of one or more element types."@en ;
+    sgml:clauseNumber "11.2" ;
+    sgml:tokenName "ELEMENT" ;
+    rdfs:comment "The element type parameter (11.2.1) identifies the element type(s) to which the declaration applies. Ranked elements (11.2.1.1) are elaborated in a later iteration."@en .
+
+# An element type declaration declares (specifies the content model for) one
+# or more element types.
+sgml:declaresElementType a owl:ObjectProperty ;
+    rdfs:label "declares element type"@en ;
+    skos:definition "Relates an element type declaration to an element type whose content model and markup minimization it formally specifies."@en ;
+    rdfs:domain sgml:ElementTypeDeclaration ;
+    rdfs:range  sgml:ElementType ;
+    sgml:clauseNumber "11.2.1" .
+
+# An element type declaration has a content model (or a declared content
+# keyword in lieu of one).
+sgml:hasContentModel a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has content model"@en ;
+    skos:definition "Relates an element type declaration to the content model that specifies the allowed content of the declared element type."@en ;
+    rdfs:domain sgml:ElementTypeDeclaration ;
+    rdfs:range  sgml:ContentModel ;
+    sgml:clauseNumber "11.2.4" .
+
+# A content model may instead specify a declared content keyword (ANY, CDATA,
+# RCDATA, EMPTY) in lieu of a model group.
+sgml:hasDeclaredContent a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has declared content"@en ;
+    skos:definition "Relates an element type declaration to a declared content keyword specifying the nature of the element's content in lieu of a content model."@en ;
+    rdfs:domain sgml:ElementTypeDeclaration ;
+    rdfs:range  sgml:DeclaredContent ;
+    sgml:clauseNumber "11.2.3" .
+
+# A content model has a root model group (when it is not a declared-content
+# keyword).
+sgml:hasRootModelGroup a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has root model group"@en ;
+    skos:definition "Relates a content model to the top-level model group that specifies the allowed content structure."@en ;
+    rdfs:domain sgml:ContentModel ;
+    rdfs:range  sgml:ModelGroup ;
+    sgml:clauseNumber "11.2.4" .
+
+# ===========================================================================
+# Exceptions — Inclusions and Exclusions (11.2.5, productions [138]-[140])
+# ===========================================================================
+
+# Inclusions: elements allowed anywhere in the content of an element or its
+# subelements even though the applicable model does not permit them. Modeled
+# as a co:List of element types (a name group per production [139]).
+sgml:hasInclusions a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has inclusions"@en ;
+    skos:definition "Relates a content model to the ordered list of element types (the inclusion name group) that are allowed anywhere in the content of the element or its subelements even though the applicable model group does not permit them."@en ;
+    rdfs:domain sgml:ContentModel ;
+    rdfs:range  co:List ;
+    sgml:clauseNumber "11.2.5.1" ;
+    rdfs:comment "Inclusions modify the effect of model groups by permitting additional elements anywhere in the content. At any point, if an element is both an applicable inclusion and an exclusion, it is treated as an exclusion."@en .
+
+# Exclusions: elements not allowed anywhere in the content of an element or
+# its subelements even though the applicable model or inclusions would permit
+# them. Modeled as a co:List of element types (a name group per [140]).
+sgml:hasExclusions a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has exclusions"@en ;
+    skos:definition "Relates a content model to the ordered list of element types (the exclusion name group) that are not allowed anywhere in the content of the element or its subelements even though the applicable model group or inclusions would permit them."@en ;
+    rdfs:domain sgml:ContentModel ;
+    rdfs:range  co:List ;
+    sgml:clauseNumber "11.2.5.2" ;
+    rdfs:comment "It is an error if an exclusion attempts to modify the required or optional status of a token, or applies to tokens other than those in inclusions, those having an opt or rep indicator, or members of or groups."@en .
+
+# ===========================================================================
+# Omitted Tag Minimization (11.2.2, productions [122]-[124])
+# ===========================================================================
+
+# Bounded enumeration: minimization status (O = omissible, minus = not omissible)
+sgml:TagMinimization a owl:Class ;
+    rdfs:label "Tag Minimization"@en ;
+    skos:definition "A specification of whether omission of a start-tag or end-tag under the conditions specified in clause 7.3.1 is or is not a reportable markup error: O (omission not an error) or minus (omission is an error)."@en ;
+    sgml:clauseNumber "11.2.2" ;
+    owl:oneOf ( sgml:ominable sgml:notOminable ) .
+
+sgml:ominable a sgml:TagMinimization ;
+    rdfs:label "O (omissible)"@en ;
+    skos:definition "A tag minimization value signifying that omission of the tag under the conditions specified in clause 7.3.1 is not a reportable markup error."@en ;
+    sgml:tokenName "O" .
+
+sgml:notOminable a sgml:TagMinimization ;
+    rdfs:label "minus (not omissible)"@en ;
+    skos:definition "A tag minimization value signifying that omission of the tag under the conditions specified in clause 7.3.1 is a reportable markup error."@en .
+
+sgml:hasStartTagMinimization a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has start-tag minimization"@en ;
+    skos:definition "Relates an element type declaration to its start-tag minimization parameter."@en ;
+    rdfs:domain sgml:ElementTypeDeclaration ;
+    rdfs:range  sgml:TagMinimization ;
+    sgml:clauseNumber "11.2.2" .
+
+sgml:hasEndTagMinimization a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has end-tag minimization"@en ;
+    skos:definition "Relates an element type declaration to its end-tag minimization parameter."@en ;
+    rdfs:domain sgml:ElementTypeDeclaration ;
+    rdfs:range  sgml:TagMinimization ;
+    sgml:clauseNumber "11.2.2" .
+
+# ===========================================================================
+# Attribute Definition List Declaration — ATTLIST (11.3, productions [141]-[147])
+# ===========================================================================
+
+# An ATTLIST is a markup declaration that associates an attribute definition list
+# with one or more element types (11.3, production [141]).
+sgml:AttlistDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Attribute Definition List Declaration"@en ;
+    skos:definition "A markup declaration that associates an attribute definition list with one or more element types."@en ;
+    sgml:clauseNumber "11.3" ;
+    sgml:tokenName "ATTLIST" ;
+    rdfs:comment "An associated element type cannot be associated with another attribute definition list in the same declaration subset in which this list occurs (11.3)."@en .
+
+# An ATTLIST declares attributes for one or more element types.
+sgml:declaresAttributeFor a owl:ObjectProperty ;
+    rdfs:label "declares attributes for"@en ;
+    skos:definition "Relates an attribute definition list declaration to the element type for which it declares attribute definitions."@en ;
+    rdfs:domain sgml:AttlistDeclaration ;
+    rdfs:range  sgml:ElementType ;
+    sgml:clauseNumber "11.3" .
+
+# An attribute definition is a member of an attribute definition list (11.3, [143]).
+sgml:AttributeDefinition a owl:Class ;
+    rdfs:label "Attribute Definition"@en ;
+    skos:definition "A member of an attribute definition list that defines an attribute name, a declared value, and a default value."@en ;
+    sgml:clauseNumber "11.3" .
+
+sgml:hasAttributeDefinition a owl:ObjectProperty ;
+    rdfs:label "has attribute definition"@en ;
+    skos:definition "Relates an attribute definition list declaration to an attribute definition it contains."@en ;
+    rdfs:domain sgml:AttlistDeclaration ;
+    rdfs:range  sgml:AttributeDefinition ;
+    sgml:clauseNumber "11.3" .
+
+# Attribute name (11.3.2, [144]).
+sgml:hasAttributeName a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has attribute name"@en ;
+    skos:definition "Relates an attribute definition to its attribute name. An attribute name can be specified only once in the same attribute definition list."@en ;
+    rdfs:domain sgml:AttributeDefinition ;
+    rdfs:range  xsd:string ;
+    sgml:clauseNumber "11.3.2" .
+
+# Declared value (11.3.3, [145]): a bounded enumeration of the declared-value keyword types.
+sgml:DeclaredValue a owl:Class ;
+    rdfs:label "Declared Value"@en ;
+    skos:definition "A keyword specifying the type of value permitted for an attribute: character data, an entity name, an id value, an id reference, a name, a name token, a number, a notation name, or a name token group thereof."@en ;
+    sgml:clauseNumber "11.3.3" ;
+    owl:oneOf ( sgml:dvCDATA sgml:dvENTITY sgml:dvID sgml:dvIDREF sgml:dvIDREFS sgml:dvNAME sgml:dvNAMES sgml:dvNMTOKEN sgml:dvNMTOKENS sgml:dvNUMBER sgml:dvNUMBERS sgml:dvNUTOKEN sgml:dvNUTOKENS sgml:dvNOTATION sgml:dvNameTokenGroup ) .
+
+sgml:dvCDATA   a sgml:DeclaredValue ; rdfs:label "CDATA declared value"@en   ; skos:definition "A declared value signifying that the attribute value is character data."@en   ; sgml:clauseNumber "11.3.3" .
+sgml:dvENTITY  a sgml:DeclaredValue ; rdfs:label "ENTITY declared value"@en  ; skos:definition "A declared value signifying that the attribute value is a general entity name."@en  ; sgml:clauseNumber "11.3.3" .
+sgml:dvID      a sgml:DeclaredValue ; rdfs:label "ID declared value"@en     ; skos:definition "A declared value signifying that the attribute value is an id value."@en     ; sgml:clauseNumber "11.3.3" .
+sgml:dvIDREF   a sgml:DeclaredValue ; rdfs:label "IDREF declared value"@en  ; skos:definition "A declared value signifying that the attribute value is an id reference value."@en  ; sgml:clauseNumber "11.3.3" .
+sgml:dvIDREFS  a sgml:DeclaredValue ; rdfs:label "IDREFS declared value"@en ; skos:definition "A declared value signifying that the attribute value is an id reference list."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNAME    a sgml:DeclaredValue ; rdfs:label "NAME declared value"@en   ; skos:definition "A declared value signifying that the attribute value is a name."@en   ; sgml:clauseNumber "11.3.3" .
+sgml:dvNAMES   a sgml:DeclaredValue ; rdfs:label "NAMES declared value"@en  ; skos:definition "A declared value signifying that the attribute value is a name list."@en  ; sgml:clauseNumber "11.3.3" .
+sgml:dvNMTOKEN a sgml:DeclaredValue ; rdfs:label "NMTOKEN declared value"@en ; skos:definition "A declared value signifying that the attribute value is a name token."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNMTOKENS a sgml:DeclaredValue ; rdfs:label "NMTOKENS declared value"@en ; skos:definition "A declared value signifying that the attribute value is a name token list."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNUMBER  a sgml:DeclaredValue ; rdfs:label "NUMBER declared value"@en ; skos:definition "A declared value signifying that the attribute value is a number."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNUMBERS a sgml:DeclaredValue ; rdfs:label "NUMBERS declared value"@en ; skos:definition "A declared value signifying that the attribute value is a number list."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNUTOKEN a sgml:DeclaredValue ; rdfs:label "NUTOKEN declared value"@en ; skos:definition "A declared value signifying that the attribute value is a number token."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNUTOKENS a sgml:DeclaredValue ; rdfs:label "NUTOKENS declared value"@en ; skos:definition "A declared value signifying that the attribute value is a number token list."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNOTATION  a sgml:DeclaredValue ; rdfs:label "NOTATION declared value"@en ; skos:definition "A declared value signifying that the attribute value is a notation name identifying the data content notation of the element's content."@en ; sgml:clauseNumber "11.3.3" .
+sgml:dvNameTokenGroup a sgml:DeclaredValue ; rdfs:label "name token group declared value"@en ; skos:definition "A declared value signifying that the attribute value is one of a name token group of notation names."@en ; sgml:clauseNumber "11.3.3" ;
+    rdfs:comment "The name token group specifies the permissible notation names."@en .
+
+sgml:hasDeclaredValue a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has declared value"@en ;
+    skos:definition "Relates an attribute definition to its declared value, specifying the type of value permitted."@en ;
+    rdfs:domain sgml:AttributeDefinition ;
+    rdfs:range  sgml:DeclaredValue ;
+    sgml:clauseNumber "11.3.3" .
+
+# Default value (11.3.4, [147]): a bounded enumeration of the default-value keyword types,
+# complemented by an optional attribute value specification (a literal) for the FIXED case.
+sgml:DefaultValue a owl:Class ;
+    rdfs:label "Default Value"@en ;
+    skos:definition "A keyword specifying the default treatment of an attribute: fixed (with a specified value), required, current, a content reference, or impliable."@en ;
+    sgml:clauseNumber "11.3.4" ;
+    owl:oneOf ( sgml:dvFIXED sgml:dvREQUIRED sgml:dvCURRENT sgml:dvCONREF sgml:dvIMPLIED ) .
+
+sgml:dvFIXED    a sgml:DefaultValue ; rdfs:label "FIXED default value"@en    ; skos:definition "A default value signifying that the attribute is a fixed attribute whose specified value must be identical to its default value."@en    ; sgml:clauseNumber "11.3.4" ; sgml:tokenName "FIXED" .
+sgml:dvREQUIRED  a sgml:DefaultValue ; rdfs:label "REQUIRED default value"@en  ; skos:definition "A default value signifying that the attribute is a required attribute for which there must always be an attribute specification."@en  ; sgml:clauseNumber "11.3.4" ; sgml:tokenName "REQUIRED" .
+sgml:dvCURRENT   a sgml:DefaultValue ; rdfs:label "CURRENT default value"@en   ; skos:definition "A default value signifying that the attribute is a current attribute whose most recently specified value is its default value."@en   ; sgml:clauseNumber "11.3.4" ; sgml:tokenName "CURRENT" .
+sgml:dvCONREF    a sgml:DefaultValue ; rdfs:label "CONREF default value"@en    ; skos:definition "A default value signifying that the attribute is a content reference attribute."@en    ; sgml:clauseNumber "11.3.4" ; sgml:tokenName "CONREF" .
+sgml:dvIMPLIED   a sgml:DefaultValue ; rdfs:label "IMPLIED default value"@en   ; skos:definition "A default value signifying that the attribute is an impliable attribute for which there need not be an attribute specification."@en   ; sgml:clauseNumber "11.3.4" ; sgml:tokenName "IMPLIED" .
+
+sgml:hasDefaultValue a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has default value"@en ;
+    skos:definition "Relates an attribute definition to its default value keyword."@en ;
+    rdfs:domain sgml:AttributeDefinition ;
+    rdfs:range  sgml:DefaultValue ;
+    sgml:clauseNumber "11.3.4" .
+
+# The attribute value specification: a literal giving the default value when the default is FIXED (11.3.4, [147]).
+sgml:hasAttributeValueSpecification a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has attribute value specification"@en ;
+    skos:definition "Relates an attribute definition to the attribute value specification literal that is the default value when the default value is FIXED."@en ;
+    rdfs:domain sgml:AttributeDefinition ;
+    rdfs:range  xsd:string ;
+    sgml:clauseNumber "11.3.4" .
+
+# ===========================================================================
+# Entity Declaration (10.5, productions [101]-[109])
+# ===========================================================================
+
+# An entity declaration is a markup declaration that assigns an SGML name to
+# an entity so that it can be referenced (10.5, [101]).
+sgml:EntityDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Entity Declaration"@en ;
+    skos:definition "A markup declaration that assigns an SGML name to an entity so that it can be referenced."@en ;
+    sgml:clauseNumber "10.5" ;
+    sgml:tokenName "ENTITY" ;
+    rdfs:comment "The entity name parameter (10.5.1) identifies the entity. The default entity is referenced by a general entity reference with an undeclared name."@en .
+
+# An entity declaration declares an entity (the top concept sgml:Entity, 4.120).
+sgml:declaresEntity a owl:ObjectProperty ;
+    rdfs:label "declares entity"@en ;
+    skos:definition "Relates an entity declaration to the entity it declares."@en ;
+    rdfs:domain sgml:EntityDeclaration ;
+    rdfs:range  sgml:Entity ;
+    sgml:clauseNumber "10.5" .
+
+# Entity name type (10.5.1, [102]-[104]): general or parameter.
+sgml:EntityNameType a owl:Class ;
+    rdfs:label "Entity Name Type"@en ;
+    skos:definition "A specification of whether an entity name is a general entity name (referenced from content or an attribute value literal) or a parameter entity name (referenced from a markup declaration parameter)."@en ;
+    sgml:clauseNumber "10.5.1" ;
+    owl:oneOf ( sgml:generalEntityName sgml:parameterEntityName ) .
+
+sgml:generalEntityName   a sgml:EntityNameType ; rdfs:label "general entity name"@en   ; skos:definition "An entity name type signifying that the entity is a general entity referenced from within the content of an element or an attribute value literal."@en   ; sgml:clauseNumber "10.5.1" .
+sgml:parameterEntityName  a sgml:EntityNameType ; rdfs:label "parameter entity name"@en  ; skos:definition "An entity name type signifying that the entity is a parameter entity referenced from a markup declaration parameter."@en  ; sgml:clauseNumber "10.5.1" .
+
+sgml:hasEntityNameType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has entity name type"@en ;
+    skos:definition "Relates an entity declaration to its entity name type (general or parameter)."@en ;
+    rdfs:domain sgml:EntityDeclaration ;
+    rdfs:range  sgml:EntityNameType ;
+    sgml:clauseNumber "10.5.1" .
+
+# Entity text form (10.5.2, [105]): internal (parameter literal / data text / bracketed text) or external.
+sgml:EntityTextForm a owl:Class ;
+    rdfs:label "Entity Text Form"@en ;
+    skos:definition "A specification of whether an entity's text is internal (incorporated directly in the declaration) or external (identified by an external identifier)."@en ;
+    sgml:clauseNumber "10.5.2" ;
+    owl:oneOf ( sgml:internalEntityText sgml:externalEntityText ) .
+
+sgml:internalEntityText  a sgml:EntityTextForm ; rdfs:label "internal entity text"@en  ; skos:definition "An entity text form signifying that the entity text is incorporated directly in the declaration, as a parameter literal, data text, or bracketed text."@en  ; sgml:clauseNumber "10.5.2" .
+sgml:externalEntityText  a sgml:EntityTextForm ; rdfs:label "external entity text"@en ; skos:definition "An entity text form signifying that the entity's text is not incorporated directly but identified by an external identifier."@en ; sgml:clauseNumber "10.5.2" .
+
+sgml:hasEntityTextForm a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has entity text form"@en ;
+    skos:definition "Relates an entity declaration to its entity text form (internal or external)."@en ;
+    rdfs:domain sgml:EntityDeclaration ;
+    rdfs:range  sgml:EntityTextForm ;
+    sgml:clauseNumber "10.5.2" .
+
+# Data text type (10.5.3, [106]): for internal data text, the interpretation kind.
+sgml:DataTextType a owl:Class ;
+    rdfs:label "Data Text Type"@en ;
+    skos:definition "For an internal entity whose text is data text, the interpretation of that text when referenced: character data, specific character data, or processing instruction data."@en ;
+    sgml:clauseNumber "10.5.3" ;
+    owl:oneOf ( sgml:characterDataEntity sgml:specificCharacterDataEntity sgml:processingInstructionEntity ) .
+
+sgml:characterDataEntity        a sgml:DataTextType ; rdfs:label "CDATA data text"@en        ; skos:definition "A data text type signifying that the entity text is treated as character data when referenced."@en        ; sgml:clauseNumber "10.5.3" ; sgml:tokenName "CDATA" .
+sgml:specificCharacterDataEntity   a sgml:DataTextType ; rdfs:label "SDATA data text"@en        ; skos:definition "A data text type signifying that the entity text is treated as specific character data when referenced."@en        ; sgml:clauseNumber "10.5.3" ; sgml:tokenName "SDATA" .
+sgml:processingInstructionEntity a sgml:DataTextType ; rdfs:label "PI data text"@en          ; skos:definition "A data text type signifying that the entity text is treated as the system data of a processing instruction when referenced."@en          ; sgml:clauseNumber "10.5.3" ; sgml:tokenName "PI" .
+
+sgml:hasDataTextType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has data text type"@en ;
+    skos:definition "Relates an internal entity declaration to its data text type, specifying the interpretation of the entity text when referenced."@en ;
+    rdfs:domain sgml:EntityDeclaration ;
+    rdfs:range  sgml:DataTextType ;
+    sgml:clauseNumber "10.5.3" .
+
+# External entity type (10.5.5, [109]): for an external entity, the kind.
+sgml:ExternalEntityType a owl:Class ;
+    rdfs:label "External Entity Type"@en ;
+    skos:definition "For an external entity, the type of entity: an SGML subdocument entity or a non-SGML data entity (identified by a notation name)."@en ;
+    sgml:clauseNumber "10.5.5" ;
+    owl:oneOf ( sgml:subdocumentEntity sgml:nonSGMLDataEntity ) .
+
+sgml:subdocumentEntity   a sgml:ExternalEntityType ; rdfs:label "SUBDOC external entity"@en   ; skos:definition "An external entity type signifying that the entity is an SGML subdocument entity conforming to the SGML declaration of the SGML document entity while conforming to its own document type and link type declarations."@en   ; sgml:clauseNumber "10.5.5" ; sgml:tokenName "SUBDOC" .
+sgml:nonSGMLDataEntity    a sgml:ExternalEntityType ; rdfs:label "NDATA external entity"@en    ; skos:definition "An external entity type signifying that the entity is a non-SGML data entity whose characters are not interpreted in accordance with this International Standard, governed by a data content notation."@en    ; sgml:clauseNumber "10.5.5" ; sgml:tokenName "NDATA" .
+
+sgml:hasExternalEntityType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has external entity type"@en ;
+    skos:definition "Relates an external entity declaration to its external entity type (subdocument or non-SGML data)."@en ;
+    rdfs:domain sgml:EntityDeclaration ;
+    rdfs:range  sgml:ExternalEntityType ;
+    sgml:clauseNumber "10.5.5" .
+
+# The two external entity kinds, as subclasses of sgml:Entity (per 4.286, 4.208).
+sgml:SGMLSubdocumentEntity a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:Entity ;
+    rdfs:label "SGML Subdocument Entity"@en ;
+    skos:definition "An SGML entity that conforms to the SGML declaration of the SGML document entity, while conforming to its own document type and link type declarations, containing at a minimum a base document type declaration and the start and end of a base document element."@en ;
+    sgml:clauseNumber "4.286" .
+
+sgml:NonSGMLDataEntity a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:Entity ;
+    rdfs:label "Non-SGML Data Entity"@en ;
+    skos:definition "An entity whose characters are not interpreted in accordance with this International Standard, and in which, therefore, no SGML markup can be recognized, governed by a data content notation."@en ;
+    sgml:clauseNumber "4.208" ;
+    rdfs:comment "The interpretation of a non-SGML data entity is governed by a data content notation, which may be defined by another International Standard."@en .
+
+# ===========================================================================
+# Notation Declaration (11.4, productions [148]-[149])
+# ===========================================================================
+
+# A notation declaration is a markup declaration that associates a name with a notation
+# identifier (11.4, [148]). It declares a sgml:Notation (the top concept, 4.75).
+sgml:NotationDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Notation Declaration"@en ;
+    skos:definition "A markup declaration that associates a name with a notation identifier."@en ;
+    sgml:clauseNumber "11.4" ;
+    sgml:tokenName "NOTATION" ;
+    rdfs:comment "The notation name cannot be specified on another notation declaration in the same document type definition. The notation identifier should contain sufficient information to allow the notation interpreter to be invoked with the proper parameters."@en .
+
+sgml:declaresNotation a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "declares notation"@en ;
+    skos:definition "Relates a notation declaration to the data content notation it declares (identifying it by a notation name)."@en ;
+    rdfs:domain sgml:NotationDeclaration ;
+    rdfs:range  sgml:Notation ;
+    sgml:clauseNumber "11.4" .
+
+# ===========================================================================
+# Marked Section Declaration (10.4, productions [93]-[100])
+# ===========================================================================
+
+# A marked section declaration identifies a marked section and specifies how it is to be
+# treated (10.4, [93]).
+sgml:MarkedSectionDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Marked Section Declaration"@en ;
+    skos:definition "A markup declaration that identifies a marked section and specifies how it is to be treated."@en ;
+    sgml:clauseNumber "10.4" ;
+    rdfs:comment "The marked section must comply with the syntactic and semantic requirements that govern the context in which the marked section declaration occurs. A marked section end that occurs outside of a marked section declaration is an error."@en .
+
+# Status keyword (10.4.2, [100]): a bounded enumeration of the status keyword types.
+sgml:StatusKeyword a owl:Class ;
+    rdfs:label "Status Keyword"@en ;
+    skos:definition "A keyword specifying how a marked section is to be treated: ignored, included, treated as character data, treated as replaceable character data, or temporary."@en ;
+    sgml:clauseNumber "10.4.2" ;
+    owl:oneOf ( sgml:IGNOREStatus sgml:INCLUDEStatus sgml:CDATAStatus sgml:RCDATAStatus sgml:TEMPStatus ) .
+
+sgml:IGNOREStatus  a sgml:StatusKeyword ; rdfs:label "IGNORE status keyword"@en  ; skos:definition "A status keyword specifying that the marked section is treated as though there were no characters in it, except that a nested marked section declaration is recognized."@en  ; sgml:clauseNumber "10.4.2" ; sgml:tokenName "IGNORE" .
+sgml:INCLUDEStatus  a sgml:StatusKeyword ; rdfs:label "INCLUDE status keyword"@en ; skos:definition "A status keyword specifying that the marked section is not to be ignored."@en ; sgml:clauseNumber "10.4.2" ; sgml:tokenName "INCLUDE" .
+sgml:CDATAStatus  a sgml:StatusKeyword ; rdfs:label "CDATA status keyword"@en  ; skos:definition "A status keyword specifying that the marked section is treated as character data."@en  ; sgml:clauseNumber "10.4.2" ; sgml:tokenName "CDATA" .
+sgml:RCDATAStatus  a sgml:StatusKeyword ; rdfs:label "RCDATA status keyword"@en ; skos:definition "A status keyword specifying that the marked section is treated as replaceable character data."@en ; sgml:clauseNumber "10.4.2" ; sgml:tokenName "RCDATA" .
+sgml:TEMPStatus   a sgml:StatusKeyword ; rdfs:label "TEMP status keyword"@en   ; skos:definition "A status keyword identifying the section as a temporary part of the document that might need to be removed at a later time."@en   ; sgml:clauseNumber "10.4.2" ; sgml:tokenName "TEMP" .
+
+sgml:hasStatusKeyword a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has status keyword"@en ;
+    skos:definition "Relates a marked section declaration to its status keyword specification."@en ;
+    rdfs:domain sgml:MarkedSectionDeclaration ;
+    rdfs:range  sgml:StatusKeyword ;
+    sgml:clauseNumber "10.4.2" .
+
+# ===========================================================================
+# Short Reference Mapping and Use (11.5-11.6, productions [150]-[153])
+# ===========================================================================
+
+# A short reference map (4.292): a named set of associations in which each short reference
+# delimiter is mapped to a general entity name or to nothing.
+sgml:ShortReferenceMap a owl:Class ;
+    rdfs:label "Short Reference Map"@en ;
+    skos:definition "A named set of associations, declared by a short reference mapping declaration, in which each short reference delimiter is mapped to a general entity name or to nothing."@en ;
+    sgml:clauseNumber "4.292" .
+
+# A short reference mapping declaration defines a short reference map (11.5, [150]).
+sgml:ShortReferenceMappingDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Short Reference Mapping Declaration"@en ;
+    skos:definition "A markup declaration that defines a short reference map."@en ;
+    sgml:clauseNumber "11.5" ;
+    sgml:tokenName "SHORTREF" ;
+    rdfs:comment "The interpreted parameter literal is a short reference delimiter mapped to the name of a general entity defined in the same DTD. A short reference delimiter can be mapped only once in a short reference mapping declaration."@en .
+
+sgml:declaresMap a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "declares map"@en ;
+    skos:definition "Relates a short reference mapping declaration to the short reference map it defines."@en ;
+    rdfs:domain sgml:ShortReferenceMappingDeclaration ;
+    rdfs:range  sgml:ShortReferenceMap ;
+    sgml:clauseNumber "11.5" .
+
+# A short reference use declaration associates a short reference map with one or more element
+# types, or identifies a new current map (11.6, [152]).
+sgml:ShortReferenceUseDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Short Reference Use Declaration"@en ;
+    skos:definition "A markup declaration that associates a short reference map with one or more element types, or identifies a new current map for the current element."@en ;
+    sgml:clauseNumber "11.6" ;
+    sgml:tokenName "USEMAP" ;
+    rdfs:comment "If the declaration occurs in a document type declaration, the associated element type must be specified; if in a document instance, it cannot. The map name must be defined on a short reference mapping declaration in the DTD to which the instance conforms."@en .
+
+sgml:usesMap a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "uses map"@en ;
+    skos:definition "Relates a short reference use declaration to the short reference map it associates with an element type or makes current."@en ;
+    rdfs:domain sgml:ShortReferenceUseDeclaration ;
+    rdfs:range  sgml:ShortReferenceMap ;
+    sgml:clauseNumber "11.6" .
+
+sgml:hasAssociatedElementType a owl:ObjectProperty ;
+    rdfs:label "has associated element type"@en ;
+    skos:definition "Relates a short reference use declaration to the associated element type for which the map becomes current. Required in a document type declaration; prohibited in a document instance."@en ;
+    rdfs:domain sgml:ShortReferenceUseDeclaration ;
+    rdfs:range  sgml:ElementType ;
+    sgml:clauseNumber "11.6.1" .
+
+# ===========================================================================
+# Link Process Definition (12, productions [110] subset; 12.1-12.3)
+# ===========================================================================
+
+# A link process (4.166) is a process that creates a new instance of some document type
+# (the result) from an existing instance (the source). The link process definition is
+# expressed in link type, link set, and link set use declarations (12).
+sgml:LinkProcess a owl:Class , gufo:EventType ;
+    rdfs:subClassOf gufo:Event ;
+    rdfs:label "Link Process"@en ;
+    skos:definition "A process that creates a new instance of some document type (the result) from an existing instance of the same or another document type (the source); processes can be chained."@en ;
+    sgml:clauseNumber "4.166" ;
+    rdfs:comment "The link process event structure (sub-events, participation of source/result/parser) is elaborated in Phase 5 (Parsing & events, UFO-B). Here only the link process *definition* declarations (12) are axiomatized."@en .
+
+# A link type declaration contains the formal specification of a link process definition (12.1).
+sgml:LinkTypeDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Link Type Declaration"@en ;
+    skos:definition "A markup declaration that contains the formal specification of a link process definition, including the definitions of source attributes applicable to the link process."@en ;
+    sgml:clauseNumber "12.1" ;
+    sgml:tokenName "LINKTYPE" .
+
+# A link set is a named set of associations, declared by a link set declaration, in which
+# elements of the source document type are linked to elements of the result document type (4.168).
+sgml:LinkSetDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Link Set Declaration"@en ;
+    skos:definition "A markup declaration that defines a link set in which elements of the source document type are linked to elements of the result document type, with source link attributes and result element attributes specified for each element link."@en ;
+    sgml:clauseNumber "12.2" ;
+    sgml:tokenName "LINKSET" .
+
+# A link set use declaration associates a link set with a portion of a document instance (12.3).
+sgml:LinkSetUseDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "Link Set Use Declaration"@en ;
+    skos:definition "A markup declaration that associates a link set with a portion of a document instance."@en ;
+    sgml:clauseNumber "12.3" ;
+    sgml:tokenName "USELINK" .

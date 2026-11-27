@@ -1,0 +1,309 @@
+@prefix sgml: <https://hiltonroscoe.com/ns/gufo/sgml#> .
+@prefix gufo: <http://purl.org/nemo/gufo#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+
+<https://hiltonroscoe.com/ns/gufo/sgml#> a owl:Ontology ;
+    owl:imports <http://purl.org/nemo/gufo#> ;
+    dc:title "gUFO-SGML Foundational Alignment Ontology"@en ;
+    dct:created "2026-08-29"^^xsd:date ;
+    rdfs:comment """
+        Phase 1 — Foundational alignment + type/token decision (ISO 8879).
+
+        This module is the TEMPLATE MODULE that every later phase clones
+        structurally. It establishes the top-concept spine of the SGML
+        language, maps each top concept to a gUFO category, declares the
+        clause-traceability annotation properties, and fixes the type/token
+        modeling decision that propagates to every later module.
+
+        In-scope clauses (per docs/clause-map.md): 0, 1, 2, 4; Annex A,
+        B.1-B.3. Clause 4 (Definitions) is the terminology spine; the
+        top-concept defined terms it introduces are encoded here, and the
+        remaining defined terms are progressively encoded in the phases that
+        axiomatize the corresponding constructs (Phases 2-6).
+
+        TYPE/TOKEN DECISION (settled before any axiom, per plan).
+        SGML presents a recurring two-level type/token structure: a DTD
+        declares TYPES (element types, attribute definitions, entities,
+        notations, content models, document types) and a document instance
+        contains TOKENS that instantiate those types. Two modeling options
+        were considered:
+          (A) CLASS-BASED — bounded enumerations are owl:Class subclasses;
+              concrete-syntax tokens are individuals instantiating the role
+              class.
+          (B) POWERTYPE — a higher-order type gufo:categorizes a base type;
+              each specific type is a punned individual-of-the-powertype AND
+              subclass-of-the-base-type (OWL 2 punning).
+        DECISION: adopt (A) class-based for bounded enumerations (delimiter
+        roles and status keywords, encoded in Phase 3); adopt (B) powertype
+        where the type/token coupling is load-bearing, i.e. where the reasoner
+        must enforce that every token has exactly one classifying type. The
+        load-bearing cases are element types (every element is of exactly one
+        element type) and document types (every document is of exactly one
+        document type). These are modeled here with gufo:categorizes:
+          sgml:ElementType gufo:categorizes sgml:Element
+          sgml:DocumentType gufo:categorizes sgml:Document
+        Each specific element/document type is a punned IRI carrying BOTH
+        facets explicitly (per the OWL 2 DL punning guardrail): the
+        instance-of-powertype facet AND the subclass-of-base-type facet.
+        HermiT does not infer one facet from the other; the gUFO SHACL
+        categorization shape is the safety net that catches a missing facet.
+        Attribute definitions, entity declarations, notations, and content
+        models are type-level constructs whose powertype coupling is settled
+        in their respective phases (2-4); the top concept for each is placed
+        here and mapped to its gUFO category.
+
+        MARKUP-GENERIC vs SGML-SPECIFIC BOUNDARY (downstream use case 3).
+        The top concepts are candidates for a future markup-in-general upper
+        ontology. Concepts that are irreducibly tied to SGML concrete syntax
+        (delimiter roles, the SGML declaration, capacity/quantity sets) are
+        SGML-specific. Concepts that XML and HTML also exhibit as structural
+        notions — document, element, attribute, entity, content model,
+        document type, markup declaration, parsing, conformance — are named
+        and structured here so a future markup-in-general layer can lift them
+        without rewriting. The boundary is noted per concept below.
+
+        PUBLICATION SAFETY: this module contains only original definitions
+        (our wording), factual clause references (sgml:clauseNumber), and
+        structural axioms. It never contains verbatim ISO spec text. The
+        gitignored sgml:specQuote annotation (never committed) is stripped by
+        the publication transform; a CI guard asserts the public output has
+        zero sgml:specQuote triples.
+    """@en .
+
+# ===========================================================================
+# Annotation properties (clause traceability; annotation-properties ONLY)
+# ===========================================================================
+
+sgml:clauseNumber a owl:AnnotationProperty ;
+    rdfs:label "clause number"@en ;
+    rdfs:comment "Factual reference to the ISO 8879 clause (or defined-term number) that an ontology element addresses, e.g. \"4.96\", \"11.2.4.1\", \"B.2\". An annotation property only; never a data or object property."@en .
+
+sgml:tokenName a owl:AnnotationProperty ;
+    rdfs:label "token name"@en ;
+    rdfs:comment "Factual reference to the BNF syntactic-token role name (per clause 5.1) that an ontology element addresses, e.g. \"ds\", \"mdo\", \"name\". An annotation property only; never a data or object property."@en .
+
+sgml:specQuote a owl:AnnotationProperty ;
+    rdfs:label "specification quote"@en ;
+    rdfs:comment "Links a concept to verbatim ISO 8879 spec text for fidelity checking and triage. Gitignored at authoring time (ontology/dev/spec-quotes.ttl) and stripped by the publication transform; never committed, never present in public output. An annotation property only; never a data or object property."@en .
+
+# SKOS definition is used (as gUFO itself does) for original Aristotelian-style
+# definitions in our wording. Declared locally as an annotation property so the
+# module is self-contained without importing the SKOS ontology.
+skos:definition a owl:AnnotationProperty .
+
+# ===========================================================================
+# Object properties
+# ===========================================================================
+
+# An attribute inheres in its element. Specializes gufo:inheresIn so that the
+# gUFO intrinsic-aspect bearer relation (IntrinsicAspect inheresIn exactly 1
+# ConcreteIndividual) is enforced by the reasoner on every attribute instance.
+sgml:isAttributeOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf gufo:inheresIn ;
+    rdfs:label "is attribute of"@en ;
+    skos:definition "Relates an attribute to the element in which it inheres."@en ;
+    sgml:clauseNumber "4.9" .
+
+# A DTD declares the element types, attribute definitions, entities, notations,
+# and content models that constitute a document type. The object is the punned
+# type individual (the class-as-individual facet).
+sgml:declares a owl:ObjectProperty ;
+    rdfs:label "declares"@en ;
+    skos:definition "Relates a document type definition to a type-level construct (an element type, document type, notation, or content model) that it formally specifies."@en ;
+    rdfs:domain sgml:DTD .
+
+# A document instance is governed by (parsed against) a document type
+# definition.
+sgml:hasDTD a owl:ObjectProperty ;
+    rdfs:label "has DTD"@en ;
+    skos:definition "Relates a document to the document type definition that governs its markup."@en ;
+    rdfs:domain sgml:Document ;
+    rdfs:range  sgml:DTD .
+
+# ===========================================================================
+# Top-concept spine — instance level (tokens)
+# ===========================================================================
+
+# --- Document (4.96) -------------------------------------------------------
+# Markup-generic candidate: the notion of a document as a unit of information
+# classified by a type is shared by XML and HTML.
+sgml:Document a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "Document"@en ;
+    skos:definition "A collection of information that is processed as a unit and that is classified as being of a particular document type."@en ;
+    sgml:clauseNumber "4.96" ;
+    sgml:clauseNumber "B.1" .
+
+# --- SGML Document (4.282) -------------------------------------------------
+# SGML-specific specialization: an SGML document is a document represented as
+# a character sequence with an entity structure and an element structure.
+sgml:SGMLDocument a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:Document ;
+    rdfs:label "SGML Document"@en ;
+    skos:definition "A document that is represented as a sequence of characters, organized physically into an entity structure and logically into an element structure, comprising data characters that represent its information content and markup characters that represent the structure thereof, such that the markup describes at least one document type definition and an instance of a structure conforming thereto."@en ;
+    sgml:clauseNumber "4.282" .
+
+# --- Element (4.110) -------------------------------------------------------
+# Markup-generic candidate: the element as a component of a hierarchical
+# document structure, identified by descriptive markup, is shared by XML/HTML.
+sgml:Element a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "Element"@en ;
+    skos:definition "A component of the hierarchical structure defined by a document type definition, identified in a document instance by descriptive markup, ordinarily a start-tag and an end-tag, and classified as being of a particular element type."@en ;
+    sgml:clauseNumber "4.110" .
+
+# --- Attribute (4.9) -------------------------------------------------------
+# An attribute is an intrinsic aspect (a characteristic quality) of an element;
+# it inheres in the element (sgml:isAttributeOf). Markup-generic candidate.
+sgml:Attribute a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:IntrinsicAspect ;
+    rdfs:label "Attribute"@en ;
+    skos:definition "A characteristic quality of an element, other than its type or its content, that inheres in the element."@en ;
+    sgml:clauseNumber "4.9" .
+
+# --- Entity (4.120) --------------------------------------------------------
+# An entity is a named collection of characters referenced as a unit within
+# the entity structure. SGML-specific in its declaration mechanics, but the
+# notion of a named reusable content unit is markup-generic.
+sgml:Entity a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:Object ;
+    rdfs:label "Entity"@en ;
+    skos:definition "A collection of characters that can be referenced as a unit within the entity structure of a document."@en ;
+    sgml:clauseNumber "4.120" .
+
+# --- Markup Declaration (4.186) --------------------------------------------
+# Markup-generic candidate: a declaration that controls how other markup is
+# interpreted. There are thirteen kinds (per clause 4.186); the SGML
+# declaration and (in Phase 2) the document type declaration are subkinds.
+sgml:MarkupDeclaration a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "Markup Declaration"@en ;
+    skos:definition "Markup that controls how other markup of a document is to be interpreted."@en ;
+    sgml:clauseNumber "4.186" ;
+    sgml:clauseNumber "B.2" .
+
+# --- SGML Declaration (4.281) ----------------------------------------------
+# SGML-specific: specifies the character set, concrete syntax, features, and
+# capacity requirements of a document's markup; applies to all SGML entities.
+sgml:SGMLDeclaration a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf sgml:MarkupDeclaration ;
+    rdfs:label "SGML Declaration"@en ;
+    skos:definition "A markup declaration that specifies the character set, concrete syntax, optional features, and capacity requirements of a document's markup, applying to all of the SGML entities of the document."@en ;
+    sgml:clauseNumber "4.281" .
+
+# --- DTD / Document Type Definition (4.105, 4.108) -------------------------
+# The definition artifact: rules, determined by an application, that apply SGML
+# to the markup of documents of a particular type. A concrete DTD is an
+# individual. Markup-generic candidate (the notion of a document type
+# definition is shared, though SGML's declaration vocabulary is specific).
+sgml:DTD a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "Document Type Definition"@en ;
+    rdfs:seeAlso <https://hiltonroscoe.com/ns/gufo/sgml#DocumentTypeDeclaration> ;
+    skos:definition "Rules, determined by an application, that apply SGML to the markup of documents of a particular document type, comprising a formal specification—expressed in a document type declaration—of the element types, element relationships and attributes, and references that can be represented by markup, thereby defining the vocabulary of the markup for which SGML defines the syntax."@en ;
+    sgml:clauseNumber "4.105" ;
+    sgml:clauseNumber "4.108" ;
+    sgml:clauseNumber "B.1" ;
+    rdfs:comment "The document type declaration (clause 4.103, 11.1) that expresses a DTD is a markup declaration encoded in Phase 2; it is distinct from the DTD itself, which is the set of rules."@en .
+
+# ===========================================================================
+# Top-concept spine — abstract individuals (schemes and patterns)
+# ===========================================================================
+
+# --- Notation / Data Content Notation (4.75, 4.212) ------------------------
+# A named abstract interpretation scheme for data content (e.g. a graphics
+# format). It is an abstract individual: it has no spatiotemporal qualities of
+# its own. The notation declaration that names it is a markup declaration
+# (Phase 2). SGML-specific in declaration form; the notion of a data-content
+# interpretation scheme is markup-generic.
+sgml:Notation a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    rdfs:label "Data Content Notation"@en ;
+    skos:definition "An application-specific interpretation of an element's data content or of a non-SGML data entity, usually extending or differing from the normal meaning of the document character set, that is identified by a notation name declared by a notation declaration."@en ;
+    sgml:clauseNumber "4.75" ;
+    rdfs:comment "The notation declaration (clause 4.212) that names a notation is a markup declaration, encoded in Phase 2; it is distinct from the notation itself, which is the interpretation scheme encoded here. The type/classification dimension (a notation as a classifier of data content) is elaborated in Phases 2 and 4."@en .
+
+# --- Content Model (4.55) --------------------------------------------------
+# An abstract pattern (a parameter of an element declaration) specifying the
+# model group and exceptions that define allowed content. Its ordered
+# structure is encoded in Phase 2 per the content-model representation
+# decision (default: reified sequence positions). Markup-generic candidate:
+# ordered content via reified positions lifts to any markup language.
+sgml:ContentModel a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    rdfs:label "Content Model"@en ;
+    skos:definition "A parameter of an element declaration that specifies the model group and exceptions defining the allowed content of the element."@en ;
+    sgml:clauseNumber "4.55" ;
+    rdfs:comment "The ordered/compositional structure of a content model is inexpressible as ordering in OWL 2 DL and is encoded in Phase 2 via reified sequence positions (content-model decision, option B)."@en .
+
+# ===========================================================================
+# Top-concept spine — event and situation levels (UFO-B)
+# ===========================================================================
+
+# --- Parse (4.285) ---------------------------------------------------------
+# The SGML parse as a complex event with sub-events (tokenization, entity
+# resolution, content-model validation, ESIS generation), elaborated in
+# Phase 5. The parser is a participant; the parse brings about a conformance
+# situation.
+sgml:Parse a owl:Class , gufo:EventType ;
+    rdfs:subClassOf gufo:Event ;
+    rdfs:label "SGML Parse"@en ;
+    skos:definition "An event in which an SGML parser recognizes markup in a conforming SGML document, encompassing the functions of lexical analysis and parsing with respect to the document."@en ;
+    sgml:clauseNumber "4.285" ;
+    rdfs:comment "Sub-events (tokenization, entity resolution, content-model validation, ESIS generation) and the participation of the DTD, document instance, and parser are elaborated in Phase 5 (Parsing & events)."@en .
+
+# --- Conformance (4.50, 4.51) ----------------------------------------------
+# The situation that obtains when an SGML document, application, or system
+# complies with all provisions of the standard applicable to it. Brought about
+# by a successful parse (Phase 5 link). The normative/social dimension of
+# conformance (conformance levels, the standard as a norm) is elaborated in
+# Phase 6 (UFO-C), where gUFO has no social categories and our own ontology
+# carries that dimension.
+sgml:Conformance a owl:Class , gufo:SituationType ;
+    rdfs:subClassOf gufo:Situation ;
+    rdfs:label "Conformance"@en ;
+    skos:definition "A situation that obtains when an SGML document, application, or system complies with all provisions of this International Standard applicable thereto."@en ;
+    sgml:clauseNumber "4.50" ;
+    sgml:clauseNumber "4.51" ;
+    rdfs:comment "Conforming document/application/system subtypes, conformance levels, and the normative/social dimension are elaborated in Phase 6 (Normative/social & conformance, UFO-C)."@en .
+
+# ===========================================================================
+# Powertypes — type level (load-bearing type/token coupling, option B)
+# ===========================================================================
+
+# --- Document Type (4.102) -------------------------------------------------
+# A class of documents having similar characteristics. Powertype over
+# sgml:Document: each specific document type is a punned individual of
+# sgml:DocumentType AND a subclass of sgml:Document. Markup-generic candidate.
+# Typed as gufo:Type (a higher-order type), not a first-order Category: the
+# domain of gufo:categorizes excludes ConcreteIndividualType (first-order), and
+# Category is a subclass of ConcreteIndividualType, so a Category subject of
+# categorizes would be inconsistent. Powertypes are higher-order types whose
+# instances are types (subclasses of the base), not first-order types whose
+# instances are individuals.
+sgml:DocumentType a owl:Class , gufo:Type ;
+    rdfs:label "Document Type"@en ;
+    gufo:categorizes sgml:Document ;
+    skos:definition "A class of documents having similar characteristics, such as journal, article, technical manual, or memo."@en ;
+    sgml:clauseNumber "4.102" ;
+    rdfs:comment "Powertype (option B), a higher-order type (gufo:Type). A specific document type (e.g. \"memo\") is a punned IRI: an instance of sgml:DocumentType and a subclass of sgml:Document. Both facets must be asserted explicitly (punning guardrail); the gUFO SHACL categorization shape checks that each instance is a subclass of sgml:Document."@en .
+
+# --- Element Type (4.114) --------------------------------------------------
+# A class of elements having similar characteristics. Powertype over
+# sgml:Element: each specific element type is a punned individual of
+# sgml:ElementType AND a subclass of sgml:Element. Markup-generic candidate.
+# Typed as gufo:Type (a higher-order type), not a first-order Category, for the
+# same reason as sgml:DocumentType (see above): the domain of gufo:categorizes
+# excludes first-order (ConcreteIndividualType) types.
+sgml:ElementType a owl:Class , gufo:Type ;
+    rdfs:label "Element Type"@en ;
+    gufo:categorizes sgml:Element ;
+    skos:definition "A class of elements having similar characteristics, such as paragraph, chapter, abstract, footnote, or bibliography."@en ;
+    sgml:clauseNumber "4.114" ;
+    rdfs:comment "Powertype (option B), a higher-order type (gufo:Type). A specific element type (e.g. \"para\") is a punned IRI: an instance of sgml:ElementType and a subclass of sgml:Element. Both facets must be asserted explicitly (punning guardrail); the gUFO SHACL categorization shape checks that each instance is a subclass of sgml:Element. This is the load-bearing type/token coupling: every element is of exactly one element type."@en .

@@ -1,0 +1,55 @@
+{
+  "name": "gufo-viz",
+  "version": "0.1.0",
+  "description": "Visualize gUFO-founded Turtle ontologies locally as SVG or offline HTML, and export OntoUML JSON.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "gufo",
+    "ontouml",
+    "ufo",
+    "owl",
+    "ontology",
+    "uml",
+    "visualization",
+    "tonto"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "gufo-viz": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "examples",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test:package": "node scripts/package-smoke.mjs"
+  },
+  "dependencies": {
+    "@viz-js/viz": "3.31.0",
+    "commander": "^12.1.0",
+    "n3": "^1.17.2"
+  },
+  "devDependencies": {
+    "@types/n3": "^1.16.4",
+    "@types/node": "^22.5.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "ontouml-schema": "^1.0.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "title": "gUFO-SGML",
+  "modules": {
+    "foundational": "foundational.ttl",
+    "declarative-core": "declarative-core.ttl",
+    "concrete-syntax": "concrete-syntax.ttl",
+    "document-instance": "document-instance.ttl",
+    "parsing-events": "parsing-events.ttl",
+    "normative-social": "normative-social.ttl"
+  },
+  "views": {
+    "core": ["foundational", "declarative-core"]
+  }
+}

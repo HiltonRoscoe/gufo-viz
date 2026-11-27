@@ -1,0 +1,1182 @@
+{
+  "model": {
+    "contents": [
+      {
+        "contents": [
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "number"
+            },
+            "type": "Class",
+            "id": "nprhyolrja9eyj6xtmm6",
+            "name": "number",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "string"
+            },
+            "type": "Class",
+            "id": "3c2m72790cn8y2oypoii",
+            "name": "string",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "boolean"
+            },
+            "type": "Class",
+            "id": "ywlvcror3u2fd25mo3zk",
+            "name": "boolean",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "date"
+            },
+            "type": "Class",
+            "id": "ormcjr0n6x4ynht4u5vq",
+            "name": "date",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "time"
+            },
+            "type": "Class",
+            "id": "1wolt8ge2ki1p5ogkawb",
+            "name": "time",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "datetime"
+            },
+            "type": "Class",
+            "id": "vnz8j5urlqz8klkknqom",
+            "name": "datetime",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "undefined"
+            },
+            "type": "Class",
+            "id": "mynvspwilzoz2vvcrm7s",
+            "name": "undefined",
+            "description": null
+          }
+        ],
+        "propertyAssignments": {
+          "__tontoImports": []
+        },
+        "type": "Package",
+        "id": "fkyzjqwhzk0gjgzrf8k0",
+        "name": "Tonto.BasicDataTypes",
+        "description": null
+      },
+      {
+        "contents": [
+          {
+            "stereotype": "kind",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "ormcjr0n6x4ynht4u5vq"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": true,
+                "propertyAssignments": {
+                  "__tontoName": "birthDate"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi04n",
+                "name": "birthDate",
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "nprhyolrja9eyj6xtmm6"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {
+                  "__tontoName": "weightInKg"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi04o",
+                "name": "weightInKg",
+                "description": null
+              }
+            ],
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Animal"
+            },
+            "type": "Class",
+            "id": "z1daekgans1gjdga9a77",
+            "name": "Animal",
+            "description": null
+          },
+          {
+            "stereotype": "kind",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "3c2m72790cn8y2oypoii"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {
+                  "__tontoName": "name"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi04p",
+                "name": "name",
+                "description": null
+              }
+            ],
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Person"
+            },
+            "type": "Class",
+            "id": "7i0hlsxjb6gsd86ak0du",
+            "name": "Person",
+            "description": null
+          },
+          {
+            "stereotype": "role",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Pet"
+            },
+            "type": "Class",
+            "id": "mef2roeuwkcqialrdp1o",
+            "name": "Pet",
+            "description": null
+          },
+          {
+            "stereotype": "relator",
+            "restrictedTo": [
+              "relator"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Adoption"
+            },
+            "type": "Class",
+            "id": "ajosjsigulgtyvglo0bc",
+            "name": "Adoption",
+            "description": null
+          },
+          {
+            "stereotype": "mediation",
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "1..*",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "ajosjsigulgtyvglo0bc"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi045",
+                "name": null,
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "mef2roeuwkcqialrdp1o"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi046",
+                "name": null,
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "propertyAssignments": {},
+            "type": "Relation",
+            "id": "my61b9n9n4h4ko0ddhz0",
+            "name": "involvesPet",
+            "description": null
+          },
+          {
+            "stereotype": "mediation",
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "0..*",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "ajosjsigulgtyvglo0bc"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi048",
+                "name": null,
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "7i0hlsxjb6gsd86ak0du"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi049",
+                "name": null,
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "propertyAssignments": {},
+            "type": "Relation",
+            "id": "o630vdbntx5sdi6jpdhv",
+            "name": "involvesAdopter",
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "z1daekgans1gjdga9a77"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "mef2roeuwkcqialrdp1o"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "6xu5tmwb1waovcx36luu",
+            "name": null,
+            "description": null
+          }
+        ],
+        "propertyAssignments": {
+          "__tontoImports": []
+        },
+        "type": "Package",
+        "id": "qbszks8aq8krcxzulmua",
+        "name": "main",
+        "description": null
+      },
+      {
+        "contents": [
+          {
+            "stereotype": "enumeration",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": [
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi03m",
+                "name": "Siamese",
+                "description": null
+              },
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi03n",
+                "name": "Persian",
+                "description": null
+              },
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi03o",
+                "name": "Labrador",
+                "description": null
+              },
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi03p",
+                "name": "GermanShepherd",
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Breed"
+            },
+            "type": "Class",
+            "id": "45adeq8awo83bg4zmz2v",
+            "name": "Breed",
+            "description": null
+          },
+          {
+            "stereotype": "datatype",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "ormcjr0n6x4ynht4u5vq"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {
+                  "__tontoName": "vaccinationDate"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi04q",
+                "name": "vaccinationDate",
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "3c2m72790cn8y2oypoii"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {
+                  "__tontoName": "healthCondition"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi04r",
+                "name": "healthCondition",
+                "description": null
+              }
+            ],
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "MedicalRecord"
+            },
+            "type": "Class",
+            "id": "7wxb0hmrb2jmazs489d0",
+            "name": "MedicalRecord",
+            "description": null
+          }
+        ],
+        "propertyAssignments": {
+          "__tontoImports": []
+        },
+        "type": "Package",
+        "id": "m6p285pbk1osli6trub7",
+        "name": "Datatypes",
+        "description": null
+      },
+      {
+        "contents": [
+          {
+            "stereotype": "role",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Veterinarian"
+            },
+            "type": "Class",
+            "id": "uzigr0jnm5k4sujr8iva",
+            "name": "Veterinarian",
+            "description": null
+          },
+          {
+            "stereotype": "event",
+            "restrictedTo": [
+              "event"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "VetVisit"
+            },
+            "type": "Class",
+            "id": "efbmnq4c02e00ptajjhq",
+            "name": "VetVisit",
+            "description": null
+          },
+          {
+            "stereotype": "participation",
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "0..*",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "efbmnq4c02e00ptajjhq"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04b",
+                "name": null,
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "mef2roeuwkcqialrdp1o"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04c",
+                "name": null,
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "propertyAssignments": {},
+            "type": "Relation",
+            "id": "m3g59m60acrv3npr19qm",
+            "name": "involvedPatient",
+            "description": null
+          },
+          {
+            "stereotype": "participation",
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "0..*",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "efbmnq4c02e00ptajjhq"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04e",
+                "name": null,
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "uzigr0jnm5k4sujr8iva"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04f",
+                "name": null,
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "propertyAssignments": {},
+            "type": "Relation",
+            "id": "q1t4fu7zryzb318vvlgc",
+            "name": "conductedBy",
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "7i0hlsxjb6gsd86ak0du"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "uzigr0jnm5k4sujr8iva"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "0d2mxiv9uclgqdb3rwcw",
+            "name": null,
+            "description": null
+          }
+        ],
+        "propertyAssignments": {
+          "__tontoImports": [
+            "main"
+          ]
+        },
+        "type": "Package",
+        "id": "is3qlh4v8m0n1bhhtn27",
+        "name": "vetvisits",
+        "description": null
+      },
+      {
+        "contents": [
+          {
+            "stereotype": "subkind",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "ywlvcror3u2fd25mo3zk"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {
+                  "__tontoName": "isDeclawed"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi04z",
+                "name": "isDeclawed",
+                "description": null
+              }
+            ],
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Cat"
+            },
+            "type": "Class",
+            "id": "pgi5b4vcieajrk43pxfe",
+            "name": "Cat",
+            "description": null
+          },
+          {
+            "stereotype": "phase",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Kitten"
+            },
+            "type": "Class",
+            "id": "qecvt7ob3w4g20t04bba",
+            "name": "Kitten",
+            "description": null
+          },
+          {
+            "stereotype": "phase",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": null,
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "AdultCat"
+            },
+            "type": "Class",
+            "id": "nitqcqpl4lbtyap09w3m",
+            "name": "AdultCat",
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "pgi5b4vcieajrk43pxfe"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "qecvt7ob3w4g20t04bba"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "c1l53oqikuirouj0nwp2",
+            "name": null,
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "pgi5b4vcieajrk43pxfe"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "nitqcqpl4lbtyap09w3m"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "jncz8ndg1vcyx9o2u8mq",
+            "name": null,
+            "description": null
+          },
+          {
+            "isDisjoint": true,
+            "isComplete": true,
+            "categorizer": null,
+            "generalizations": [
+              {
+                "type": "Generalization",
+                "id": "c1l53oqikuirouj0nwp2"
+              },
+              {
+                "type": "Generalization",
+                "id": "jncz8ndg1vcyx9o2u8mq"
+              }
+            ],
+            "propertyAssignments": {},
+            "type": "GeneralizationSet",
+            "id": "nzy76hqwftnclis0l5jt",
+            "name": "CatPhases",
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "z1daekgans1gjdga9a77"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "pgi5b4vcieajrk43pxfe"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "lykmw5h8kfm54vu39ld2",
+            "name": null,
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "pgi5b4vcieajrk43pxfe"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "qecvt7ob3w4g20t04bba"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "c24oftaqfigy91480akc",
+            "name": null,
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "pgi5b4vcieajrk43pxfe"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "nitqcqpl4lbtyap09w3m"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "sqknv2xopo0mcul0zdqg",
+            "name": null,
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "z1daekgans1gjdga9a77"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "pgi5b4vcieajrk43pxfe"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "rncyebhut7zym20xsgeq",
+            "name": null,
+            "description": null
+          }
+        ],
+        "propertyAssignments": {
+          "__tontoImports": [
+            "main"
+          ]
+        },
+        "type": "Package",
+        "id": "muy9ch9x6toig1e81roh",
+        "name": "cats",
+        "description": null
+      },
+      {
+        "contents": [
+          {
+            "stereotype": "enumeration",
+            "restrictedTo": [
+              "abstract"
+            ],
+            "properties": null,
+            "literals": [
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi040",
+                "name": "Small",
+                "description": null
+              },
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi041",
+                "name": "Medium",
+                "description": null
+              },
+              {
+                "propertyAssignments": {},
+                "type": "Literal",
+                "id": "pjaozb98mtlhi042",
+                "name": "Large",
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "DogSize"
+            },
+            "type": "Class",
+            "id": "90tpfj70bnkrj0dqoap3",
+            "name": "DogSize",
+            "description": null
+          },
+          {
+            "stereotype": "subkind",
+            "restrictedTo": [
+              "functional-complex"
+            ],
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "90tpfj70bnkrj0dqoap3"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {
+                  "__tontoName": "size"
+                },
+                "type": "Property",
+                "id": "pjaozb98mtlhi054",
+                "name": "size",
+                "description": null
+              }
+            ],
+            "literals": null,
+            "isAbstract": false,
+            "isDerived": false,
+            "isExtensional": false,
+            "isPowertype": false,
+            "order": "1",
+            "propertyAssignments": {
+              "__tontoName": "Dog"
+            },
+            "type": "Class",
+            "id": "6jbb5vwi5h8a9xsmsgz8",
+            "name": "Dog",
+            "description": null
+          },
+          {
+            "stereotype": "historicalDependence",
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "0..*",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "6jbb5vwi5h8a9xsmsgz8"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04h",
+                "name": null,
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "6jbb5vwi5h8a9xsmsgz8"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04i",
+                "name": null,
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "propertyAssignments": {},
+            "type": "Relation",
+            "id": "m2i9yb6xcoc94w4b6hfm",
+            "name": "hasFather",
+            "description": null
+          },
+          {
+            "stereotype": "historicalDependence",
+            "properties": [
+              {
+                "stereotype": null,
+                "cardinality": "0..*",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "6jbb5vwi5h8a9xsmsgz8"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04k",
+                "name": null,
+                "description": null
+              },
+              {
+                "stereotype": null,
+                "cardinality": "1..1",
+                "propertyType": {
+                  "type": "Class",
+                  "id": "6jbb5vwi5h8a9xsmsgz8"
+                },
+                "subsettedProperties": null,
+                "redefinedProperties": null,
+                "aggregationKind": "NONE",
+                "isDerived": false,
+                "isOrdered": false,
+                "isReadOnly": false,
+                "propertyAssignments": {},
+                "type": "Property",
+                "id": "pjaozb98mtlhi04l",
+                "name": null,
+                "description": null
+              }
+            ],
+            "isAbstract": false,
+            "isDerived": false,
+            "propertyAssignments": {},
+            "type": "Relation",
+            "id": "i22ij7fj3x82rtfh3e6z",
+            "name": "hasMother",
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "z1daekgans1gjdga9a77"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "6jbb5vwi5h8a9xsmsgz8"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "vv5i6km79jvxrcfqgw3o",
+            "name": null,
+            "description": null
+          },
+          {
+            "isDisjoint": true,
+            "isComplete": false,
+            "categorizer": null,
+            "generalizations": [
+              {
+                "type": "Generalization",
+                "id": "vv5i6km79jvxrcfqgw3o"
+              },
+              {
+                "type": "Generalization",
+                "id": "rncyebhut7zym20xsgeq"
+              }
+            ],
+            "propertyAssignments": {},
+            "type": "GeneralizationSet",
+            "id": "19n3b0hxq6smrflukare",
+            "name": "AnimalTypes",
+            "description": null
+          },
+          {
+            "general": {
+              "type": "Class",
+              "id": "z1daekgans1gjdga9a77"
+            },
+            "specific": {
+              "type": "Class",
+              "id": "6jbb5vwi5h8a9xsmsgz8"
+            },
+            "propertyAssignments": {},
+            "type": "Generalization",
+            "id": "45q9zp1k9s9q3z5l3a79",
+            "name": null,
+            "description": null
+          }
+        ],
+        "propertyAssignments": {
+          "__tontoImports": [
+            "main",
+            "cats"
+          ]
+        },
+        "type": "Package",
+        "id": "o7qrk5qmi9daeqd1wtc3",
+        "name": "dogs",
+        "description": null
+      }
+    ],
+    "propertyAssignments": {},
+    "type": "Package",
+    "id": "pjaozb98mtlhi036",
+    "name": "gufo-viz-scratch",
+    "description": null
+  },
+  "diagrams": null,
+  "type": "Project",
+  "id": "pjaozb98mtlhi02y",
+  "name": "gufo-viz-scratch",
+  "description": null
+}

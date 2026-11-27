@@ -1,0 +1,17 @@
+gufo-viz uses the separately installed @viz-js/viz 3.31.0 package.
+
+Viz.js JavaScript wrapper:
+  Author: Michael Daines and contributors
+  License: MIT
+  Source and licensing: https://github.com/mdaines/viz-js
+
+Bundled Graphviz WebAssembly (Graphviz 16.1.0):
+  License: Eclipse Public License 2.0
+  Source: https://gitlab.com/graphviz/graphviz
+  License: https://graphviz.org/license/
+  Viz.js build sources: https://github.com/mdaines/viz-js/tree/main/packages/viz
+
+The renderer is an unmodified npm dependency, not vendored gufo-viz source.
+Its upstream licenses apply to that dependency; gufo-viz's own code is MIT.
+Generated HTML embeds only the generated SVG and gufo-viz viewer code, not
+Graphviz WebAssembly. No upstream ontology or Tonto source is bundled.
