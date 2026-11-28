@@ -17,7 +17,7 @@ const search = document.getElementById('search');
 const results = document.getElementById('results');
 const details = document.getElementById('details');
 const status = document.getElementById('status');
-let current, svg, initial, selected, drag;
+let current, svg, initial, selected, drag, dragStart;
 const button = (label, action) => {
   const b = document.createElement('button');
   b.textContent = label;
@@ -81,15 +81,17 @@ function focus(item) {
   showDetails(item);
   if (!selected) return;
   const bounds = selected.getBBox();
-  const padding = 100;
-  const matrix = selected.getCTM();
-  // Graphviz places everything in a translated graph group.
-  const rootInverse = svg.getCTM().inverse();
-  const transform = rootInverse.multiply(matrix);
-  const p = svg.createSVGPoint();
-  p.x = bounds.x; p.y = bounds.y;
-  const start = p.matrixTransform(transform);
-  setBox({ x: start.x - padding, y: start.y - padding, width: Math.max(bounds.width + padding * 2, 450), height: Math.max(bounds.height + padding * 2, 300) });
+  // Map the element's box into the svg's viewBox coordinates through screen space.
+  const transform = svg.getScreenCTM().inverse().multiply(selected.getScreenCTM());
+  const corners = [[bounds.x, bounds.y], [bounds.x + bounds.width, bounds.y + bounds.height]].map(([x, y]) => {
+    const p = svg.createSVGPoint();
+    p.x = x; p.y = y;
+    return p.matrixTransform(transform);
+  });
+  const x0 = Math.min(corners[0].x, corners[1].x), x1 = Math.max(corners[0].x, corners[1].x);
+  const y0 = Math.min(corners[0].y, corners[1].y), y1 = Math.max(corners[0].y, corners[1].y);
+  const width = Math.max(x1 - x0 + 200, 450), height = Math.max(y1 - y0 + 200, 300);
+  setBox({ x: (x0 + x1) / 2 - width / 2, y: (y0 + y1) / 2 - height / 2, width, height });
 }
 function updateSearch() {
   results.replaceChildren();
@@ -129,10 +131,12 @@ function loadView(name) {
   }
   if (!d.diagnostics.length) limitations.textContent = 'No mapping limitations reported for these inputs. This is an asserted T-box view, not a reasoner result.';
   svg.addEventListener('click', event => {
-    const group = event.target.closest('g[id]');
-    if (!group) return;
-    const item = [...d.nodes, ...d.edges, ...d.gensets].find(n => n.id === group.id);
-    if (item) showDetails(item);
+    const items = [...d.nodes, ...d.edges, ...d.gensets];
+    // Graphviz wraps linked elements in an <a> group whose id is prefixed with "a_".
+    for (let group = event.target.closest('g[id]'); group; group = group.parentElement && group.parentElement.closest('g[id]')) {
+      const item = items.find(n => n.id === group.id);
+      if (item) { showDetails(item); return; }
+    }
   });
   svg.addEventListener('wheel', event => {
     event.preventDefault(); zoom(event.deltaY < 0 ? 1.2 : 1 / 1.2, point(event));
@@ -140,11 +144,17 @@ function loadView(name) {
   svg.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
     drag = point(event);
-    svg.setPointerCapture(event.pointerId);
+    dragStart = { x: event.clientX, y: event.clientY };
   });
   svg.addEventListener('pointermove', event => {
     if (event.buttons !== 1) { drag = undefined; return; }
     if (!drag) return;
+    // Capture only after real movement so plain clicks still reach the clicked element.
+    if (!svg.hasPointerCapture(event.pointerId)) {
+      if (Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y) < 4) return;
+      svg.setPointerCapture(event.pointerId);
+      drag = point({ clientX: dragStart.x, clientY: dragStart.y });
+    }
     const p = point(event), b = svg.viewBox.baseVal;
     setBox({ x: b.x + drag.x - p.x, y: b.y + drag.y - p.y, width: b.width, height: b.height });
   });
