@@ -1,7 +1,7 @@
 {
   "name": "gufo-viz",
   "version": "0.1.0",
-  "description": "Visualize gUFO-founded Turtle ontologies locally as SVG or offline HTML, and export OntoUML JSON.",
+  "description": "Visualize gUFO-founded Turtle ontologies as SVG or offline HTML, and simulate Camille Event-B models with ProB.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -12,7 +12,9 @@
     "ontology",
     "uml",
     "visualization",
-    "tonto"
+    "tonto",
+    "event-b",
+    "prob"
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
