@@ -177,6 +177,10 @@ from its own events and from the contexts it sees.
 Install ProB 1.16.1 and point `PROBCLI` at `probcli` (or pass `--probcli`).
 The Linux tarball is
 `https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.linux64.tar.gz`.
+The Windows zip is
+`https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.windows64.zip`
+(`ProB/probcli.exe`). That build keeps its DLLs in `ProB/lib`, so gufo-viz adds
+the executable's folder and `lib` to the ProB process PATH.
 The B parser needs Java 8 or newer. The formulas sent to ProB are the
 quantifier-free subset used by the example: membership, equality, conjunction,
 equivalence, `BOOL`, assignment `≔`, and nondeterministic assignment `:∈`.

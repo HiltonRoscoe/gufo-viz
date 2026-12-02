@@ -1,6 +1,6 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { ClassicalMachine } from './classical.js';
 import type { SimulationState, SimulationTransition } from './types.js';
@@ -16,10 +16,31 @@ export interface ExploredMachine {
   initial: string;
 }
 
+/** Directories a ProB build needs on PATH, plus a Windows working directory.
+ *
+ * The Windows zip keeps libgcc and the ProB DLLs in `lib/` beside
+ * `probcli.exe`. The loader does not search that subdirectory, so `lib` is
+ * put on PATH. On Windows the working directory is the install folder, where
+ * `stdlib` and `tcl` sit beside the executable. Linux finds its shared
+ * objects from the executable itself.
+ */
+export function probLaunchOptions(command: string): { cwd?: string; env: NodeJS.ProcessEnv } {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  const directory = dirname(command);
+  if (directory !== '.' && directory !== '') {
+    const lib = join(directory, 'lib');
+    const prefix = existsSync(lib) ? [directory, lib] : [directory];
+    const pathKey = Object.keys(env).find(key => key.toLowerCase() === 'path') ?? 'PATH';
+    env[pathKey] = [...prefix, env[pathKey] ?? ''].filter(part => part.length > 0).join(delimiter);
+    if (process.platform === 'win32') return { cwd: directory, env };
+  }
+  return { env };
+}
+
 /** Run `probcli -version` and return the command that worked. */
 export function probeProbcli(explicit?: string): Probcli {
   const command = explicit || process.env.PROBCLI || 'probcli';
-  const result = spawnSync(command, ['-version'], { encoding: 'utf8', timeout: 30_000 });
+  const result = spawnSync(command, ['-version'], { encoding: 'utf8', timeout: 30_000, ...probLaunchOptions(command) });
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
   if (result.error || result.status !== 0) {
     const detail = result.error?.message ?? output.trim();
@@ -153,7 +174,9 @@ export function exploreMachine(machine: ClassicalMachine, options: ExploreOption
     ];
     for (const set of machine.deferred) args.push('-card', set, String(options.carrierSize));
     args.push('-dot', 'state_space', dot);
-    const result = spawnSync(options.command, args, { encoding: 'utf8', timeout: 120_000, maxBuffer: 20_000_000 });
+    const result = spawnSync(options.command, args, {
+      encoding: 'utf8', timeout: 120_000, maxBuffer: 20_000_000, ...probLaunchOptions(options.command),
+    });
     const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim();
     if (result.error) throw new Error(`Could not run ProB (${options.command}): ${result.error.message}`);
     if (result.status !== 0) throw new Error(`ProB rejected the model.\n${output}\n\n${machine.source}`);
