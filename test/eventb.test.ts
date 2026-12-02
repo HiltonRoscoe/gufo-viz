@@ -1,13 +1,13 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { leafMachines, loadEventB, parseEventB } from '../src/eventb/parse.js';
 import { translateMachine } from '../src/eventb/classical.js';
-import { parseProbDot } from '../src/eventb/prob.js';
+import { parseProbDot, probLaunchOptions } from '../src/eventb/prob.js';
 import { renderEventBHtml } from '../src/eventb/html.js';
 import { simulateDevelopment } from '../src/eventb/simulate.js';
 import type { Simulation, SimulationState } from '../src/eventb/types.js';
@@ -102,6 +102,19 @@ describe('ProB state space', () => {
     expect(explored.states).toHaveLength(4);
     expect(explored.transitions.map(transition => transition.event)).toEqual(['analyze_ok', 'analyze_fail', 'run']);
     expect(explored.transitions.filter(transition => transition.from === '3')).toEqual([]);
+  });
+
+  it('adds the ProB lib directory to the process PATH', () => {
+    const dir = temp();
+    mkdirSync(join(dir, 'lib'));
+    const command = join(dir, 'probcli');
+    const options = probLaunchOptions(command);
+    const pathKey = Object.keys(options.env).find(key => key.toLowerCase() === 'path');
+    expect(pathKey).toBeDefined();
+    expect(options.env[pathKey!]?.split(delimiter).slice(0, 2)).toEqual([dir, join(dir, 'lib')]);
+    if (process.platform === 'win32') expect(options.cwd).toBe(dir);
+    else expect(options.cwd).toBeUndefined();
+    expect(probLaunchOptions('probcli').cwd).toBeUndefined();
   });
 
   it('simulates query processing and steps only through ProB transitions', async () => {
