@@ -8,9 +8,26 @@ export type { ProjectJSON, ClassJSON, RelationJSON, GeneralizationJSON, Generali
 export type { MapOptions } from './map.js';
 export { createDiagram, selectView } from './diagram.js';
 export type { Diagram, DiagramNode, DiagramEdge, DiagramSet, Diagnostic } from './diagram.js';
-export { renderSvg, diagramToDot } from './render.js';
+export { renderSvg, renderDot, diagramToDot } from './render.js';
 export { renderHtml } from './html.js';
 export type { RenderedView } from './html.js';
+export { parseEventB, loadEventB, leafMachines } from './eventb/parse.js';
+export { translateMachine } from './eventb/classical.js';
+export { parseProbDot } from './eventb/prob.js';
+export { simulateDevelopment } from './eventb/simulate.js';
+export { renderEventBHtml } from './eventb/html.js';
+export type {
+  Development,
+  EventBComponent,
+  EventBContext,
+  EventBEvent,
+  EventBMachine,
+  LabeledFormula,
+  Simulation,
+  SimulationRun,
+  SimulationState,
+  SimulationTransition,
+} from './eventb/types.js';
 
 export interface TransformOptions extends MapOptions {
   /** Optional base IRI used when parsing Turtle. */

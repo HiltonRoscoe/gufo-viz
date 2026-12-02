@@ -1,0 +1,23 @@
+context XQueryProcessing /* Shallow carrier sets for XQuery 3.1 query processing. Query is the set of xquery31:Query individuals. Processor is the set of xquery31:XQueryProcessor individuals. Phase is machine state and is not a gUFO class. FeatureCase is the optional-feature encounter that guards analysis, and it is not a copy of the mode classes. No subclass axioms are copied. The language module does not import this file. */
+
+sets
+  Query /* Individuals of xquery31:Query. Clause 1. */
+  Processor /* Individuals of xquery31:XQueryProcessor. Clause 5. */
+  Phase /* Processing phase. Not an OWL class. */
+  FeatureCase /* Optional-feature encounter during analysis. Not a gUFO class and not a copy of the five mode classes. */
+
+constants
+  idle
+  analyzed
+  failed
+  done
+  allowed
+  schemaMissing
+  moduleMissing
+  higherOrderMissing
+
+axioms
+  @phases partition(Phase,{idle},{analyzed},{failed},{done}) /* The four phases are distinct and exhaust Phase. */
+  @feature_cases partition(FeatureCase,{allowed},{schemaMissing},{moduleMissing},{higherOrderMissing}) /* allowed may succeed. The other three encounters must not. */
+
+end

@@ -1,0 +1,57 @@
+machine QueryProcessing_errors /* Superposition refinement. phase is retained. staticError is new. analyze_ok and analyze_fail both refine analyze. The gluing invariant is phase = failed exactly when staticError is TRUE. The run event is unchanged, so its guard-strengthening obligation is trivial. */
+
+refines QueryProcessing
+
+sees XQueryProcessing
+
+variables
+  phase /* Retained from QueryProcessing. Rodin equates the abstract and concrete values. */
+  staticError /* Machine view of xpath31:StaticError raised by analysis. Not a new OWL class. */
+
+invariants
+  @typing_phase phase∈Phase
+  @typing_error staticError∈BOOL
+  @glue phase=failed⇔staticError=TRUE /* Gluing invariant. A failed analysis is exactly a raised static error. */
+
+events
+  event INITIALISATION
+  then
+  @init_phase phase ≔ idle
+  @init_error staticError ≔ FALSE
+  end
+
+  event analyze_ok /* Successful static analysis. Refines analyze. */
+  refines analyze
+  any q p
+  where
+  @grd_phase phase=idle
+  @grd_q q∈Query
+  @grd_p p∈Processor
+  then
+  @act_phase phase ≔ analyzed
+  @act_error staticError ≔ FALSE
+  end
+
+  event analyze_fail /* Static analysis that raises a static error. Refines analyze. */
+  refines analyze
+  any q p
+  where
+  @grd_phase phase=idle
+  @grd_q q∈Query
+  @grd_p p∈Processor
+  then
+  @act_phase phase ≔ failed
+  @act_error staticError ≔ TRUE
+  end
+
+  event run /* Same guard as the abstract run. Disabled when phase = failed. */
+  refines run
+  any q
+  where
+  @grd_phase phase=analyzed
+  @grd_q q∈Query
+  then
+  @act_phase phase ≔ done
+  end
+
+end

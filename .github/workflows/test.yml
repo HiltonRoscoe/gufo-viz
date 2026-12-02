@@ -16,6 +16,27 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install ProB 1.16.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/prob"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            url="https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.windows64.zip"
+          else
+            url="https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.linux64.tar.gz"
+          fi
+          curl -fL --retry 3 -o "$RUNNER_TEMP/prob/archive" "$url"
+          tar -xf "$RUNNER_TEMP/prob/archive" -C "$RUNNER_TEMP/prob"
+          cli=$(find "$RUNNER_TEMP/prob" -type f \( -name probcli -o -name probcli.exe \) ! -name '*.sh' | head -n 1)
+          test -n "$cli"
+          echo "PROBCLI=$cli" >> "$GITHUB_ENV"
+          java -version
+          "$cli" -version
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

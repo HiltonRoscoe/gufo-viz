@@ -68,11 +68,16 @@ export function diagramToDot(diagram: Diagram): string {
 
 let renderer: ReturnType<typeof instance> | undefined;
 
-export async function renderSvg(diagram: Diagram): Promise<string> {
+/** Render a Graphviz document to an SVG fragment starting at the root `<svg>`. */
+export async function renderDot(dot: string): Promise<string> {
   renderer ??= instance();
   const viz = await renderer;
-  const svg = viz.renderString(diagramToDot(diagram), { format: 'svg', engine: 'dot' });
+  const svg = viz.renderString(dot, { format: 'svg', engine: 'dot' });
   const start = svg.indexOf('<svg');
   if (start < 0) throw new Error('Renderer did not return an SVG document.');
   return svg.slice(start);
+}
+
+export async function renderSvg(diagram: Diagram): Promise<string> {
+  return renderDot(diagramToDot(diagram));
 }

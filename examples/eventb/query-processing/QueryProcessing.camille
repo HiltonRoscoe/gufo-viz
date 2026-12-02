@@ -1,0 +1,36 @@
+machine QueryProcessing /* Abstract machine for XQuery 3.1 clauses 2.2.3.1 and 2.2.3.2. analyze is xquery31:QueryAnalysis. run is xquery31:QueryRun. Analysis is enabled from idle and ends in analyzed or failed. The run is enabled only from analyzed. */
+
+sees XQueryProcessing
+
+variables
+  phase /* Current processing phase. */
+
+invariants
+  @typing_phase phase∈Phase
+
+events
+  event INITIALISATION
+  then
+  @init_phase phase ≔ idle
+  end
+
+  event analyze /* xquery31:QueryAnalysis. Clause 2.2.3.1. The outcome is not yet split into success and static error. */
+  any q p
+  where
+  @grd_phase phase=idle
+  @grd_q q∈Query
+  @grd_p p∈Processor
+  then
+  @act_phase phase:∈{analyzed,failed}
+  end
+
+  event run /* xquery31:QueryRun. Clause 2.2.3.2. Disabled after a failed analysis because that leaves phase = failed. */
+  any q
+  where
+  @grd_phase phase=analyzed
+  @grd_q q∈Query
+  then
+  @act_phase phase ≔ done
+  end
+
+end

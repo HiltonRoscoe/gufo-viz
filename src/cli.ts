@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 import { existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { Command } from 'commander';
 import { loadStores, transformGufoToOntouml } from './index.js';
 import { resolveInputs } from './config.js';
 import { createDiagram, selectView } from './diagram.js';
 import { renderSvg } from './render.js';
 import { renderHtml } from './html.js';
+import { leafMachines, loadEventB } from './eventb/parse.js';
+import { renderEventBHtml } from './eventb/html.js';
+import { simulateDevelopment } from './eventb/simulate.js';
 import { openOutput, writeOutput } from './output.js';
 
 const program = new Command();
 
 program
   .name('gufo-viz')
-  .description('Export gUFO Turtle to OntoUML JSON. Use "gufo-viz render --help" for standalone SVG/HTML.')
+  .description('Export gUFO Turtle to OntoUML JSON. Use "gufo-viz render --help" for SVG/HTML, or "gufo-viz eventb --help" to simulate an Event-B model.')
   .argument('[files...]', 'one or more .ttl files (T-box modules)')
   .option('-o, --output <path>', 'output JSON file path', 'ontouml.json')
   .option('-p, --package <name>', 'OntoUML package name', 'ontology')
@@ -84,10 +87,67 @@ const rendering = new Command()
     }
   });
 
+const eventb = new Command()
+  .name('eventb')
+  .description('Show a Camille Event-B development and simulate its machines with ProB.')
+  .argument('[inputs...]', 'Camille files or a directory of .camille files')
+  .option('-o, --output <path>', 'output path (eventb.html or eventb.json by default)')
+  .option('--format <format>', 'html or json', 'html')
+  .option('--machine <name>', 'machine selected when the viewer opens')
+  .option('--project <name>', 'page title')
+  .option('--carrier-size <n>', 'elements ProB gives each bare carrier set', '1')
+  .option('--max-states <n>', 'maximum states ProB may explore in one machine', '500')
+  .option('--probcli <path>', 'probcli executable (defaults to PROBCLI, then probcli on PATH)')
+  .option('--open', 'open saved output in the default browser')
+  .action(async (inputs: string[], opts) => {
+    if (!inputs || inputs.length === 0) throw new Error('no Event-B files provided');
+    if (!['html', 'json'].includes(opts.format)) throw new Error('--format must be html or json.');
+    const carrierSize = Number(opts.carrierSize);
+    const maxStates = Number(opts.maxStates);
+    if (!Number.isInteger(carrierSize) || String(carrierSize) !== String(opts.carrierSize)) {
+      throw new Error('--carrier-size must be an integer.');
+    }
+    if (!Number.isInteger(maxStates) || String(maxStates) !== String(opts.maxStates)) {
+      throw new Error('--max-states must be an integer.');
+    }
+    const outputPath = resolve(opts.output ?? (opts.format === 'json' ? 'eventb.json' : 'eventb.html'));
+    const comparable = (path: string) => process.platform === 'win32' ? path.toLowerCase() : path;
+    const development = loadEventB(inputs);
+    const inputPaths = [...development.contexts, ...development.machines].map(component => resolve(component.file));
+    if (inputPaths.some(path => comparable(path) === comparable(outputPath))) {
+      throw new Error('Output must not overwrite an Event-B source file.');
+    }
+    const known = new Set(development.machines.map(machine => machine.name));
+    const selected = opts.machine ?? leafMachines(development).at(-1)!.name;
+    if (!known.has(selected)) throw new Error(`Unknown machine ${selected}. Available: ${[...known].join(', ')}.`);
+    const run = simulateDevelopment(development, {
+      carrierSize,
+      maxStates,
+      ...(opts.probcli ? { probcli: opts.probcli } : {}),
+    });
+    const title = opts.project ?? (inputs.length === 1 ? basename(resolve(inputs[0])) : selected);
+    const content = opts.format === 'json'
+      ? JSON.stringify(run, null, 2)
+      : await renderEventBHtml(run, { title, selected });
+    const output = writeOutput(outputPath, content + '\n');
+    const simulation = run.simulations.find(item => item.machine === selected)!;
+    console.log(`Wrote ${output} (${run.probVersion}; ${selected}: ${simulation.states.length} states, ${simulation.transitions.length} transitions).`);
+    if (opts.open) {
+      try {
+        await openOutput(output);
+      } catch (error) {
+        throw new Error(`Simulation saved at ${output}, but browser launch failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  });
+
 try {
   const args = process.argv.slice(2);
-  // An existing legacy input literally named "render" keeps its original meaning.
-  if (args[0] === 'render' && !(existsSync(resolve('render')) && statSync(resolve('render')).isFile())) {
+  const literalFile = (name: string) => existsSync(resolve(name)) && statSync(resolve(name)).isFile();
+  // An existing legacy input literally named "render" or "eventb" keeps its original meaning.
+  if (args[0] === 'eventb' && !literalFile('eventb')) {
+    await eventb.parseAsync(args.slice(1), { from: 'user' });
+  } else if (args[0] === 'render' && !literalFile('render')) {
     await rendering.parseAsync(args.slice(1), { from: 'user' });
   } else {
     await program.parseAsync(args, { from: 'user' });
