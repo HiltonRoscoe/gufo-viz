@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -63,12 +63,11 @@ describe('standalone CLI', () => {
     const cwd = temp();
     writeFileSync(join(cwd, 'a.ttl'), ttl + ' :p a owl:DatatypeProperty.');
     writeFileSync(join(cwd, 'bad.ttl'), 'not turtle');
-    writeFileSync(join(cwd, 'empty.ttl'), '@prefix : <https://example.org/#>. :a :b :c.');
     writeFileSync(join(cwd, 'viz.json'), '{"modules":{"a":"a.ttl"},"views":{"bad":["missing"]}}');
     const output = join(cwd, 'model.html');
     const failures = [
       ['a.ttl', '--strict'],
-      ['bad.ttl'], ['missing.ttl'], ['empty.ttl'],
+      ['bad.ttl'], ['missing.ttl'],
       ['--config', 'viz.json'], ['a.ttl', '--view', 'missing'],
       ['a.ttl', '--format', 'pdf'], [],
     ];
@@ -86,6 +85,68 @@ describe('standalone CLI', () => {
     expect(overwrite.status).not.toBe(0);
     expect(readFileSync(join(cwd, 'a.ttl'), 'utf8')).toBe(ttl + ' :p a owl:DatatypeProperty.');
   }, 20000);
+
+  it('skips modules and named views that define no domain class', () => {
+    const root = temp();
+    const ontology = join(root, 'ontology');
+    mkdirSync(ontology);
+    const prefix = '@prefix : <https://example.org/#>. @prefix owl: <http://www.w3.org/2002/07/owl#>. @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.';
+    writeFileSync(join(ontology, 'foundational.ttl'), prefix + ' :o a owl:Ontology; rdfs:comment "No domain class is declared in this module.".');
+    writeFileSync(join(ontology, 'alignment.ttl'), prefix + ' :o rdfs:comment "Declarations only.".');
+    writeFileSync(join(ontology, 'language.ttl'), prefix + ' :A a owl:Class.');
+    writeFileSync(join(root, 'viz.json'), JSON.stringify({
+      title: 'Split',
+      modules: { foundational: 'foundational.ttl', alignment: 'alignment.ttl', language: 'language.ttl' },
+      views: { spine: ['foundational', 'alignment'], domain: ['language'] },
+    }));
+    const cwd = temp();
+    const output = join(cwd, 'site', 'index.html');
+    const result = run([
+      'render', '--config', join(root, 'viz.json'), '--input-root', ontology,
+      '--format', 'html', '-o', output,
+    ], cwd);
+    expect(result.status, result.stderr).toBe(0);
+    const html = readFileSync(output, 'utf8');
+    expect(html).toContain('"name":"overview"');
+    expect(html).toContain('"name":"language"');
+    expect(html).toContain('"name":"domain"');
+    expect(html).toContain('"name":"A"');
+    expect(html).toContain('https://example.org/#A');
+    expect(html).not.toContain('"name":"foundational"');
+    expect(html).not.toContain('"name":"alignment"');
+    expect(html).not.toContain('"name":"spine"');
+    expect(result.stdout).toMatch(/Skipped view foundational: no domain classes defined in its modules/);
+    expect(result.stdout).toMatch(/Skipped view alignment: no domain classes defined in its modules/);
+    expect(result.stdout).toMatch(/Skipped view spine: no domain classes defined in its modules/);
+    const selected = run([
+      'render', '--config', join(root, 'viz.json'), '--input-root', ontology,
+      '--view', 'foundational', '--format', 'svg', '-o', join(cwd, 'empty.svg'),
+    ], cwd);
+    expect(selected.status, selected.stderr).toBe(0);
+    expect(selected.stdout).toMatch(/Selected view foundational defines no domain classes; nothing to draw/);
+    expect(existsSync(join(cwd, 'empty.svg'))).toBe(false);
+  }, 20000);
+
+  it('succeeds and writes nothing when no domain class is declared', () => {
+    const cwd = temp();
+    const ontology = join(cwd, 'ontology');
+    mkdirSync(ontology);
+    const bare = '@prefix : <https://example.org/#>. @prefix owl: <http://www.w3.org/2002/07/owl#>. :o a owl:Ontology.';
+    writeFileSync(join(ontology, 'foundational.ttl'), bare);
+    writeFileSync(join(cwd, 'viz.json'), JSON.stringify({ modules: { foundational: 'foundational.ttl' } }));
+    const output = join(cwd, 'site', 'index.html');
+    writeFileSync(join(cwd, 'kept.html'), 'previous result');
+    const result = run([
+      'render', '--config', 'viz.json', '--input-root', ontology, '--format', 'html', '-o', output,
+    ], cwd);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/No domain classes; nothing to draw/);
+    expect(existsSync(output)).toBe(false);
+    const again = run(['render', join(ontology, 'foundational.ttl'), '--strict', '-o', 'kept.html'], cwd);
+    expect(again.status, again.stderr).toBe(0);
+    expect(again.stdout).toMatch(/No domain classes; nothing to draw/);
+    expect(readFileSync(join(cwd, 'kept.html'), 'utf8')).toBe('previous result');
+  });
 });
 
 describe('input provenance and selection', () => {

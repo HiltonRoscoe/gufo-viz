@@ -97,7 +97,15 @@ describe('diagram projection', () => {
     expect(dot).toContain('arrowhead="empty"');
   });
 
-  it('rejects empty views and adds only one-hop boundary references', () => {
+  it('returns no diagram when the ontology defines no domain class', () => {
+    const d = diagram(':o a owl:Ontology. :p a owl:ObjectProperty; rdfs:domain :X; rdfs:range :Y.');
+    expect(d.nodes).toEqual([]);
+    expect(d.edges).toEqual([]);
+    expect(d.gensets).toEqual([]);
+    expect(d.diagnostics).toEqual([]);
+  });
+
+  it('skips a view that defines no domain class and keeps one-hop boundary references', () => {
     const d = diagram(':A a owl:Class. :B a owl:Class. :C a owl:Class.');
     d.nodes[0].files = ['a.ttl'];
     d.nodes[1].files = ['b.ttl'];
@@ -113,8 +121,9 @@ describe('diagram projection', () => {
       files: ['b.ttl'], sourceCardinality: { value: '', declared: false },
       targetCardinality: { value: '', declared: false },
     });
-    expect(selectView(d, ['a.ttl']).nodes).toHaveLength(2);
-    expect(() => selectView(d, ['missing.ttl'])).toThrow(/empty/i);
+    const moduleView = selectView(d, ['a.ttl']);
+    expect(moduleView?.nodes).toHaveLength(2);
+    expect(selectView(d, ['missing.ttl'])).toBeNull();
   });
 });
 

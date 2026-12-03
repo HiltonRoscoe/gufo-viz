@@ -95,7 +95,8 @@ export function createDiagram(store: QuadStore, title = 'Ontology'): Diagram {
       warn('enumeration-hierarchy', nn(iri), 'oneOf literals are not shown because this class participates in a hierarchy.');
     }
   }
-  if (nodes.size === 0) throw new Error('No domain classes found; cannot render an empty ontology.');
+  // No domain class is a successful empty render. Callers draw nothing.
+  if (nodes.size === 0) return { title, nodes: [], edges: [], gensets: [], diagnostics: [] };
 
   const ensureNode = (term: NamedNode): DiagramNode => {
     const existing = nodes.get(term.value);
@@ -261,7 +262,7 @@ export function createDiagram(store: QuadStore, title = 'Ontology'): Diagram {
   };
 }
 
-export function selectView(diagram: Diagram, files: string[]): Diagram {
+export function selectView(diagram: Diagram, files: string[]): Diagram | null {
   const selected = new Set(files);
   const owns = (sources: string[]) => sources.some(file => selected.has(file));
   const primary = new Set(diagram.nodes.filter(n => owns(n.files)).map(n => n.id));
@@ -272,7 +273,8 @@ export function selectView(diagram: Diagram, files: string[]): Diagram {
   for (const set of gensets) {
     for (const id of [set.general, ...set.specifics, ...set.categorizers]) included.add(id);
   }
-  if (primary.size === 0) throw new Error('Selected view is empty: no domain classes defined in its modules.');
+  // A view that defines no domain class is skipped. It does not fail the render.
+  if (primary.size === 0) return null;
   return {
     ...diagram,
     nodes: diagram.nodes.filter(n => included.has(n.id)).map(n => ({ ...n, external: n.external || !primary.has(n.id) })),
