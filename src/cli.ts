@@ -61,6 +61,10 @@ const rendering = new Command()
     }
     const title = opts.project ?? inputs.title;
     const diagram = createDiagram(loadStores(inputs.files, opts.baseIri), title);
+    if (diagram.nodes.length === 0) {
+      console.log('No domain classes; nothing to draw.');
+      return;
+    }
     for (const d of diagram.diagnostics) {
       console.error(`${d.severity} ${d.code}: ${d.iri}: ${d.message}${d.files.length ? ` [${d.files.join(', ')}]` : ''}`);
     }
@@ -73,7 +77,15 @@ const rendering = new Command()
     const views = [];
     for (const name of names) {
       const view = name === 'overview' ? diagram : selectView(diagram, inputs.views.find(v => v.name === name)!.files);
+      if (!view) {
+        console.log(`Skipped view ${name}: no domain classes defined in its modules.`);
+        continue;
+      }
       views.push({ name, diagram: view, svg: await renderSvg(view) });
+    }
+    if (views.length === 0) {
+      console.log(`Selected view ${requested} defines no domain classes; nothing to draw.`);
+      return;
     }
     const content = opts.format === 'svg' ? views[0].svg : renderHtml(title, views);
     const output = writeOutput(outputPath, content + '\n');
