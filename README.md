@@ -5,6 +5,10 @@ from Turtle as UML-style class diagrams: **Turtle -> SVG or offline HTML**.
 The HTML viewer provides module views, pan/zoom, class/IRI search, source details,
 and an explicit inventory of mapping limitations.
 
+gufo-viz also shows a Camille Event-B development and runs a simulation of its
+machines. The viewer lists contexts, variables, invariants, and events, and
+steps through the state space computed by ProB.
+
 No sibling source repository, Tonto installation, Java, native Graphviz, VS Code
 extension, rendering server, or ontology upload is required. Layout uses the
 packaged Graphviz WebAssembly runtime. Turtle remains the source of truth.
@@ -143,6 +147,70 @@ const html = renderHtml('My ontology', [{ name: 'overview', diagram, svg }]);
 // diagram.diagnostics exposes omissions and unavailable definitions.
 ```
 
+## Event-B
+
+Simulation uses **ProB** `probcli` **1.16.1**. That release installs and runs
+in this environment, and it is the simulator. Camille stays the text the viewer
+shows. `probcli` animates classical B and Rodin-exported Event-B packages, so
+gufo-viz translates each machine and the contexts it sees into a classical B
+machine whose operations are the events, then model-checks that image:
+
+```text
+probcli machine.mch -mc <limit> -bf -nodead -strict -dot state_space space.dot
+```
+
+`-nodead` keeps a state in which no event is enabled. That is a finished trace,
+and it is how a failed analysis disables `run`. `-strict` still rejects an
+invariant violation. Breadth-first search with operation order left unshuffled
+makes the explored graph repeatable for a given ProB version. Bare carrier sets
+are given a finite scope, `--carrier-size` elements each (default 1), because
+ProB cannot enumerate an unbounded deferred set. Partition axioms of the form
+`partition(S,{a},{b},...)` become an equality and pairwise inequalities, so
+those sets are not scoped that way.
+
+The HTML page replays the graph ProB returns. Each enabled-event button is one
+ProB transition, including the parameter values ProB chose. Restart and Back
+walk that same graph. Switching machines loads the state space ProB computed
+for that machine. Refinement is shown on the model; each machine is simulated
+from its own events and from the contexts it sees.
+
+Install ProB 1.16.1 and point `PROBCLI` at `probcli` (or pass `--probcli`).
+The Linux tarball is
+`https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.linux64.tar.gz`.
+The Windows zip is
+`https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.windows64.zip`
+(`ProB/probcli.exe`). That build keeps its DLLs in `ProB/lib`, so gufo-viz adds
+the executable's folder and `lib` to the ProB process PATH.
+The B parser needs Java 8 or newer. The formulas sent to ProB are the
+quantifier-free subset used by the example: membership, equality, conjunction,
+equivalence, `BOOL`, assignment `≔`, and nondeterministic assignment `:∈`.
+A formula outside that subset stops the simulation with an error.
+
+From this checkout, with `PROBCLI` set:
+
+```powershell
+$env:PROBCLI = 'C:\path\to\probcli.exe'
+node .\dist\cli.js eventb .\examples\eventb\query-processing `
+  -o .\out\query-processing.html --open
+```
+
+```text
+gufo-viz eventb [file.camille | directory ...] [options]
+  -o, --output <path>       eventb.html or eventb.json by default
+  --format <html|json>      html by default; json is the ProB state space
+  --machine <name>          machine selected when the page opens
+  --project <name>          page title
+  --carrier-size <n>        elements in each bare carrier set (1..20, default 1)
+  --max-states <n>          ProB state limit per machine (default 500)
+  --probcli <path>          probcli executable
+  --open                    open the saved file in the default browser
+```
+
+The example is the XQuery query-processing development. `analyze` is enabled
+from `idle` and establishes `analyzed` or `failed`. `run` is enabled only from
+`analyzed`. The concrete machine adds `staticError` and the gluing invariant
+`phase = failed ⇔ staticError = TRUE`.
+
 ## What it maps
 
 gufo-viz reads **asserted** T-box axioms. The table describes the existing JSON
@@ -211,7 +279,7 @@ T-box modules and it emits a single OntoUML package. Foundations: `n3` for Turtl
 ```powershell
 npm ci
 npm run build        # tsc → dist/
-npm test             # mapping, renderer, CLI and failure-path tests
+npm test             # mapping, renderer, Event-B simulation, CLI and failure-path tests
 npm run typecheck    # tsc --noEmit
 npm run test:package # clean tarball install, offline HTML/SVG/JSON smoke check
 ```
@@ -219,7 +287,9 @@ npm run test:package # clean tarball install, offline HTML/SVG/JSON smoke check
 Test fixtures (`test/fixtures/`) are copies of gufo-sgml's `foundational.ttl` and
 `declarative-core.ttl`, plus a reference OntoUML JSON captured from `tonto-cli generate`.
 
-CI tests Windows and Linux on Node 20 and 24. The package smoke check clears PATH
+CI tests Windows and Linux on Node 20 and 24, and installs ProB 1.16.1 for the
+simulation test. Set `PROBCLI` to that `probcli` when running the tests locally.
+The package smoke check clears PATH
 and blocks networking during rendering; fixtures are local copies, not sibling
 repository dependencies.
 
