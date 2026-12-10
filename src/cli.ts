@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, statSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
+import { loadClassTraces, sidecarDirectory } from './trace.js';
 import { Command } from 'commander';
 import { loadStores, transformGufoToOntouml } from './index.js';
 import { resolveInputs } from './config.js';
@@ -48,6 +49,8 @@ const rendering = new Command()
   .option('--view <name>', 'select a named view (overview by default)')
   .option('--project <name>', 'diagram title')
   .option('--base-iri <iri>', 'base IRI passed to the Turtle parser')
+  .option('--cache-root <path>', 'checkout root that holds cached source files')
+  .option('--omit-source-text', 'keep the digest and clause, and leave source text out of the HTML')
   .option('--strict', 'fail on mapping limitations; never replace existing output on failure')
   .option('--open', 'open saved output in the default browser')
   .action(async (files: string[], opts) => {
@@ -60,7 +63,8 @@ const rendering = new Command()
       throw new Error('Output must not overwrite an input ontology or configuration.');
     }
     const title = opts.project ?? inputs.title;
-    const diagram = createDiagram(loadStores(inputs.files, opts.baseIri), title);
+    const store = loadStores(inputs.files, opts.baseIri);
+    const diagram = createDiagram(store, title);
     if (diagram.nodes.length === 0) {
       console.log('No domain classes; nothing to draw.');
       return;
@@ -87,7 +91,17 @@ const rendering = new Command()
       console.log(`Selected view ${requested} defines no domain classes; nothing to draw.`);
       return;
     }
-    const content = opts.format === 'svg' ? views[0].svg : renderHtml(title, views);
+    const sidecar = sidecarDirectory(opts.inputRoot, inputs.files);
+    const cacheRoot = opts.cacheRoot ? resolve(opts.cacheRoot) : resolve(sidecar ?? '.', '..');
+    const traces = opts.format === 'html'
+      ? loadClassTraces({
+        classes: store,
+        sidecarDir: sidecar,
+        cacheRoot,
+        omitSourceText: Boolean(opts.omitSourceText),
+      })
+      : {};
+    const content = opts.format === 'svg' ? views[0].svg : renderHtml(title, views, traces);
     const output = writeOutput(outputPath, content + '\n');
     console.log(`Wrote ${output} (${views.length} view(s), ${views[0].diagram.nodes.length} classes in ${views[0].name}, ${diagram.diagnostics.length} limitation(s)).`);
     if (opts.open) {
