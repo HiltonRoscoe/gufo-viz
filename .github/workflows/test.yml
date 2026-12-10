@@ -39,9 +39,13 @@ jobs:
             url="https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.linux64.tar.gz"
           fi
           curl -fL --retry 3 -o "$root/archive" "$url"
-          # Git bash on the Windows runner has tar and does not have unzip.
-          # root is already a Unix path, so tar does not treat D: as a host.
-          tar -xf "$root/archive" -C "$root"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # Git bash has neither unzip nor a tar that reads zip. jar is on PATH
+            # from setup-java, and root is a Unix path so jar does not see D: as a host.
+            (cd "$root" && jar xf archive)
+          else
+            tar -xf "$root/archive" -C "$root"
+          fi
           unix_cli=$(find "$root" -type f \( -name probcli -o -name probcli.exe \) ! -name '*.sh' -print -quit)
           test -n "$unix_cli"
           if [ "$RUNNER_OS" = "Windows" ]; then
