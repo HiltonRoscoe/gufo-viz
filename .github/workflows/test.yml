@@ -39,11 +39,9 @@ jobs:
             url="https://stups.hhu-hosting.de/downloads/prob/tcltk/releases/1.16.1/ProB.linux64.tar.gz"
           fi
           curl -fL --retry 3 -o "$root/archive" "$url"
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            unzip -q "$root/archive" -d "$root"
-          else
-            tar -xf "$root/archive" -C "$root"
-          fi
+          # Git bash on the Windows runner has tar and does not have unzip.
+          # root is already a Unix path, so tar does not treat D: as a host.
+          tar -xf "$root/archive" -C "$root"
           unix_cli=$(find "$root" -type f \( -name probcli -o -name probcli.exe \) ! -name '*.sh' -print -quit)
           test -n "$unix_cli"
           if [ "$RUNNER_OS" = "Windows" ]; then
