@@ -147,5 +147,18 @@ describe('local rendering', () => {
     expect(html).not.toMatch(/<script[^>]+src=|<link[^>]+href=/);
     expect(html).toContain('id="views"');
     expect(html).toContain('id="search"');
+    d.nodes[0].clause = {
+      clauseNumber: '3',
+      canonicalUrl: 'javascript:alert(1)',
+      section: '</script><img src=x onerror=alert(1)>',
+    };
+    const sourced = renderHtml('Test', [{ name: 'overview', diagram: d, svg }]);
+    const marker = '<script id="data" type="application/json">';
+    const start = sourced.indexOf(marker) + marker.length;
+    const data = sourced.slice(start, sourced.indexOf('</script>', start));
+    expect(data).not.toContain('<');
+    expect(sourced).toContain('\\u003c/script>');
+    expect(sourced).toContain("url.protocol === 'http:'");
+    expect(sourced).toContain("connect-src 'none'");
   });
 });
