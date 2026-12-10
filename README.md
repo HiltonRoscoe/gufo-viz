@@ -69,9 +69,36 @@ gufo-viz render [module.ttl ...] [options]
   --view <name>            one module/named view, or overview
   --project <name>         diagram title
   --base-iri <iri>         Turtle parser base IRI
+  --cache-root <path>      root for cit:cachePath files (parent of the input root)
+  --omit-source-text       leave the located section out of the HTML
   --strict                fail on mapping limitations without replacing output
   --open                  open saved output in the default browser
 ```
+
+On select, the HTML panel reads `https://hiltonroscoe.com/ns/gufo/coverage#clauseNumber`
+on the class and joins that string to one clause individual in `clauses.ttl` beside
+`--input-root`. The clause's `https://hiltonroscoe.com/ns/gufo/citation#locator` and
+`cit:locatedIn` select the evaluation copy recorded in `references.ttl`,
+`references-abox.ttl`, or `citations.ttl`. The panel adds the clause number, the
+locator, `cit:sourceDigest`, `cit:cachePath`, and `cit:canonicalUrl`. The canonical
+URL is a link. The page keeps `connect-src 'none'`, so the viewer does not fetch it.
+When the cache file is present and the SHA-256 of its raw bytes matches, the panel
+shows the text of the one element located by `element()` or `xpath()`. `element()`
+checks `xml:id`, then a no-namespace `id`, and does not load a DTD. A missing file
+leaves the digest and the clause number. A different digest says the cache does not
+match and shows no text. Pass `--omit-source-text` for the pages artifact: the HTML
+may show the hash, the clause number, and the canonical URL, and it does not embed
+the section.
+
+```powershell
+node .\dist\cli.js render --config .\ci\viz.json `
+  --input-root .\ontology --omit-source-text `
+  --format html -o .\site\index.html
+```
+
+`clauses.ttl` and the citation module stay out of the diagram. A missing sidecar
+leaves the diagram unchanged. `--cache-root` defaults to the parent of the input
+root, which is the repository root when the input root is `ontology/`.
 
 HTML embeds all its SVGs and scripts, so it opens directly through `file:` URLs,
 works offline, and can be copied to another machine. Use the view selector for a
@@ -139,9 +166,10 @@ const json = JSON.stringify(project, null, 2);
 Standalone rendering:
 
 ```ts
-import { loadStores, createDiagram, renderSvg, renderHtml } from 'gufo-viz';
+import { loadStores, createDiagram, annotateSources, renderSvg, renderHtml } from 'gufo-viz';
 
-const diagram = createDiagram(loadStores(['ontology/foundational.ttl']), 'My ontology');
+const store = loadStores(['ontology/foundational.ttl']);
+const diagram = annotateSources(createDiagram(store, 'My ontology'), store, { inputRoot: 'ontology' });
 const svg = await renderSvg(diagram);
 const html = renderHtml('My ontology', [{ name: 'overview', diagram, svg }]);
 // diagram.diagnostics exposes omissions and unavailable definitions.

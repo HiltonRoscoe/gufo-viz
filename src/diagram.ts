@@ -12,6 +12,16 @@ export interface Diagnostic {
   message: string;
 }
 
+export interface ClassSource {
+  clauseNumber: string;
+  locator?: string;
+  digest?: string;
+  cachePath?: string;
+  canonicalUrl?: string;
+  section?: string;
+  note?: string;
+}
+
 export interface DiagramNode {
   id: string;
   iri: string;
@@ -23,6 +33,8 @@ export interface DiagramNode {
   files: string[];
   external: boolean;
   unavailable: boolean;
+  /** Clause join for the details panel. Absent on relations, whose `source` is a node id. */
+  clause?: ClassSource;
 }
 
 export interface Cardinality {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, statSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { Command } from 'commander';
 import { loadStores, transformGufoToOntouml } from './index.js';
 import { resolveInputs } from './config.js';
@@ -11,6 +11,7 @@ import { leafMachines, loadEventB } from './eventb/parse.js';
 import { renderEventBHtml } from './eventb/html.js';
 import { simulateDevelopment } from './eventb/simulate.js';
 import { openOutput, writeOutput } from './output.js';
+import { annotateSources } from './source.js';
 
 const program = new Command();
 
@@ -48,6 +49,8 @@ const rendering = new Command()
   .option('--view <name>', 'select a named view (overview by default)')
   .option('--project <name>', 'diagram title')
   .option('--base-iri <iri>', 'base IRI passed to the Turtle parser')
+  .option('--cache-root <path>', 'repository root for citation cache paths (parent of the input root by default)')
+  .option('--omit-source-text', 'omit located section text from the HTML (pages artifact)')
   .option('--strict', 'fail on mapping limitations; never replace existing output on failure')
   .option('--open', 'open saved output in the default browser')
   .action(async (files: string[], opts) => {
@@ -60,7 +63,8 @@ const rendering = new Command()
       throw new Error('Output must not overwrite an input ontology or configuration.');
     }
     const title = opts.project ?? inputs.title;
-    const diagram = createDiagram(loadStores(inputs.files, opts.baseIri), title);
+    const store = loadStores(inputs.files, opts.baseIri);
+    const diagram = createDiagram(store, title);
     if (diagram.nodes.length === 0) {
       console.log('No domain classes; nothing to draw.');
       return;
@@ -70,13 +74,26 @@ const rendering = new Command()
     }
     if (diagram.diagnostics.some(d => d.severity === 'error')) throw new Error('Invalid ontology bounds; no diagram written.');
     if (opts.strict && diagram.diagnostics.length) throw new Error('Strict mode: mapping limitations found; no diagram written.');
+    const inputRoot = opts.inputRoot
+      ? resolve(opts.inputRoot)
+      : opts.config
+        ? dirname(resolve(opts.config))
+        : singleDirectory(inputs.files);
+    const cacheRoot = opts.cacheRoot ? resolve(opts.cacheRoot) : inputRoot ? dirname(inputRoot) : undefined;
+    const traced = opts.format === 'html'
+      ? annotateSources(diagram, store, {
+        ...(inputRoot ? { inputRoot } : {}),
+        ...(cacheRoot ? { cacheRoot } : {}),
+        omitSourceText: Boolean(opts.omitSourceText),
+      })
+      : diagram;
     const viewNames = ['overview', ...inputs.views.map(v => v.name)];
     const requested = opts.view ?? 'overview';
     if (!viewNames.includes(requested)) throw new Error(`Unknown view ${requested}. Available: ${viewNames.join(', ')}.`);
     const names = opts.format === 'html' && !opts.view ? viewNames : [requested];
     const views = [];
     for (const name of names) {
-      const view = name === 'overview' ? diagram : selectView(diagram, inputs.views.find(v => v.name === name)!.files);
+      const view = name === 'overview' ? traced : selectView(traced, inputs.views.find(v => v.name === name)!.files);
       if (!view) {
         console.log(`Skipped view ${name}: no domain classes defined in its modules.`);
         continue;
@@ -152,6 +169,11 @@ const eventb = new Command()
       }
     }
   });
+
+function singleDirectory(files: string[]): string | undefined {
+  const dirs = new Set(files.map(file => dirname(file)));
+  return dirs.size === 1 ? [...dirs][0] : undefined;
+}
 
 try {
   const args = process.argv.slice(2);

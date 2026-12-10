@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { resolveInputs } from '../src/config.js';
 import { writeOutput } from '../src/output.js';
+import { createHash } from 'node:crypto';
 import { loadStores } from '../src/index.js';
 import { createDiagram } from '../src/diagram.js';
 
@@ -147,6 +148,63 @@ describe('standalone CLI', () => {
     expect(again.stdout).toMatch(/No domain classes; nothing to draw/);
     expect(readFileSync(join(cwd, 'kept.html'), 'utf8')).toBe('previous result');
   });
+
+  it('joins the selected class to the cached section and omits that text for pages', () => {
+    const root = temp();
+    const ontology = join(root, 'ontology');
+    const ci = join(root, 'ci');
+    mkdirSync(ontology);
+    mkdirSync(ci);
+    mkdirSync(join(root, 'references'));
+    const section = 'Logical structures define elements.';
+    const bytes = Buffer.from(`<?xml version="1.0"?>\n<spec><div xml:id="sec-logical"><p>${section}</p></div></spec>\n`);
+    writeFileSync(join(root, 'references', 'spec.xml'), bytes);
+    const hash = `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
+    const prefixes = `@prefix : <https://example.org/xml#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix cov: <https://hiltonroscoe.com/ns/gufo/coverage#> .
+@prefix cit: <https://hiltonroscoe.com/ns/gufo/citation#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+`;
+    writeFileSync(join(ontology, 'foundational.ttl'), `${prefixes}:Document a owl:Class ; cov:clauseNumber "3" .`);
+    writeFileSync(join(ontology, 'clauses.ttl'), `${prefixes}:Clause-3 cov:clauseNumber "3" ; cit:locatedIn :recXml ; cit:locator "element(sec-logical)" .
+:CitationDecoy a owl:Class .`);
+    writeFileSync(join(ontology, 'references.ttl'), `${prefixes}:recXml cit:sourceDigest "${hash}" ; cit:cachePath "references/spec.xml" ;
+  cit:canonicalUrl "https://example.org/TR/spec"^^xsd:anyURI ; cit:mediaType "application/xml" ; cit:evaluationCopy true .`);
+    writeFileSync(join(ci, 'viz.json'), JSON.stringify({ title: 'XML', modules: { foundational: 'foundational.ttl' } }));
+    const cwd = temp();
+    const output = join(cwd, 'site', 'index.html');
+    const render = (extra: string[]) => run([
+      'render', '--config', join(ci, 'viz.json'), '--input-root', ontology,
+      '--format', 'html', '-o', output, ...extra,
+    ], cwd);
+    const local = render([]);
+    expect(local.status, local.stderr).toBe(0);
+    const html = readFileSync(output, 'utf8');
+    expect(html).toContain(section);
+    expect(html).toContain(hash);
+    expect(html).toContain('"clauseNumber":"3"');
+    expect(html).toContain('https://example.org/TR/spec');
+    expect(html).toContain("connect-src 'none'");
+    expect(html).not.toContain('CitationDecoy');
+    expect(html).not.toContain('The cache does not match.');
+    const pages = render(['--omit-source-text']);
+    expect(pages.status, pages.stderr).toBe(0);
+    const published = readFileSync(output, 'utf8');
+    expect(published).not.toContain(section);
+    expect(published).toContain(hash);
+    expect(published).toContain('"clauseNumber":"3"');
+    expect(published).toContain('https://example.org/TR/spec');
+    expect(published).not.toContain('The cache does not match.');
+    const broken = join(ontology, 'clauses.ttl');
+    writeFileSync(join(cwd, 'kept.html'), 'previous result');
+    writeFileSync(broken, 'not turtle');
+    const failed = run([
+      'render', '--config', join(ci, 'viz.json'), '--input-root', ontology, '-o', join(cwd, 'kept.html'),
+    ], cwd);
+    expect(failed.status, failed.stderr).not.toBe(0);
+    expect(readFileSync(join(cwd, 'kept.html'), 'utf8')).toBe('previous result');
+  }, 40000);
 });
 
 describe('input provenance and selection', () => {

@@ -25,11 +25,34 @@ const button = (label, action) => {
   b.addEventListener('click', action);
   return b;
 };
-const field = (name, value) => {
+const field = (name, value, className) => {
   const label = document.createElement('strong');
   label.textContent = name;
   const content = document.createElement('p');
   content.textContent = value;
+  if (className) content.className = className;
+  details.append(label, content);
+};
+const linkField = (name, value) => {
+  const label = document.createElement('strong');
+  label.textContent = name;
+  const content = document.createElement('p');
+  let href = '';
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'http:' || url.protocol === 'https:') href = url.href;
+  } catch {
+    href = '';
+  }
+  if (!href) content.textContent = value;
+  else {
+    const anchor = document.createElement('a');
+    anchor.href = href;
+    anchor.rel = 'noreferrer noopener';
+    anchor.target = '_blank';
+    anchor.textContent = value;
+    content.append(anchor);
+  }
   details.append(label, content);
 };
 function showDetails(item) {
@@ -57,6 +80,15 @@ function showDetails(item) {
     field('General', nodeName(item.general));
     field('Specifics', item.specifics.map(nodeName).join(', '));
     if (item.categorizers.length) field('Categorizer', item.categorizers.map(nodeName).join(', '));
+  }
+  if (item.clause) {
+    field('Clause', item.clause.clauseNumber);
+    if (item.clause.locator) field('Locator', item.clause.locator);
+    if (item.clause.digest) field('Digest', item.clause.digest);
+    if (item.clause.cachePath) field('Cache path', item.clause.cachePath);
+    if (item.clause.canonicalUrl) linkField('Canonical URL', item.clause.canonicalUrl);
+    if (item.clause.note) field('Source cache', item.clause.note);
+    if (item.clause.section) field('Section', item.clause.section, 'section');
   }
   field('Source files', item.files.join('\n') || 'Unavailable');
 }
@@ -115,7 +147,7 @@ function loadView(name) {
   const b = svg.viewBox.baseVal;
   initial = { x: b.x, y: b.y, width: b.width, height: b.height };
   selected = undefined; drag = undefined;
-  details.textContent = 'Select a class, relation or generalization set to inspect its identity and source files.';
+  details.textContent = 'Select a class, relation or generalization set to inspect its identity, clause, and source files.';
   const d = current.diagram;
   status.textContent = d.nodes.length + ' classes / ' + d.edges.filter(e => e.kind === 'relation').length + ' relations / ' + d.gensets.length + ' sets';
   document.getElementById('limitations-count').textContent = d.diagnostics.length + ' limitations';
@@ -212,6 +244,7 @@ aside{overflow:auto;border-left:1px solid #dce2e9;background:#fafbfd;padding:20p
 aside h2{font-size:14px;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.05em;color:#475569}
 #search{width:100%;margin-top:8px}#results{display:grid;gap:5px;max-height:230px;overflow:auto;margin-top:8px}
 #results button{text-align:left;font-size:12px}#details p,#limitations p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:5px 0 14px}
+#details a{color:#3267b1}#details .section{max-height:240px;overflow:auto}
 details{border-top:1px solid #dce2e9;margin-top:20px;padding-top:16px}summary{cursor:pointer;font-weight:600}
 #limitations{padding-left:18px}#limitations li{margin-top:18px}.legend{font-size:12px;line-height:1.7;color:#64748b}
 footer{padding:8px 22px;border-top:1px solid #dce2e9;font-size:12px;background:#fff;color:#64748b}
