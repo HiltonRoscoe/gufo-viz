@@ -69,6 +69,8 @@ gufo-viz render [module.ttl ...] [options]
   --view <name>            one module/named view, or overview
   --project <name>         diagram title
   --base-iri <iri>         Turtle parser base IRI
+  --cache-root <path>      checkout that holds cached source files
+  --omit-source-text       keep the digest and clause, and leave source text out of the HTML
   --strict                fail on mapping limitations without replacing output
   --open                  open saved output in the default browser
 ```
@@ -79,6 +81,14 @@ module diagram, search to center/highlight a class, drag to pan, and scroll or
 use +/- to zoom. "Fit diagram" resets the view; "Save SVG" downloads the current
 diagram. Large ontologies are best explored by module or search, not only as one
 giant overview.
+
+A local HTML render also reads `clauses.ttl` and one of `references.ttl`,
+`references-abox.ttl`, or `citations.ttl` beside `--input-root`. Those files stay
+out of the diagram. Selecting a class shows its clause number and, when the
+cache file beside `--cache-root` matches `cit:sourceDigest`, the text of the
+located element. `--cache-root` defaults to the parent of `--input-root`.
+`--omit-source-text` keeps the digest, clause number, and canonical URL, and
+leaves the section text out. The page does not fetch the URL.
 
 ### Repeatable input configuration
 

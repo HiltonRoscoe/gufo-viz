@@ -38,8 +38,10 @@
   },
   "dependencies": {
     "@viz-js/viz": "3.31.0",
+    "@xmldom/xmldom": "^0.9.12",
     "commander": "^12.1.0",
-    "n3": "^1.17.2"
+    "n3": "^1.17.2",
+    "xpath": "^0.1.0"
   },
   "devDependencies": {
     "@types/n3": "^1.16.4",

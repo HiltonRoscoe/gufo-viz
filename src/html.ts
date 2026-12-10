@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Diagram } from './diagram.js';
 import { escapeHtml } from './render.js';
+import type { SourceTrace } from './trace.js';
 
 export interface RenderedView {
   name: string;
@@ -59,6 +60,29 @@ function showDetails(item) {
     if (item.categorizers.length) field('Categorizer', item.categorizers.map(nodeName).join(', '));
   }
   field('Source files', item.files.join('\n') || 'Unavailable');
+  showSource(item);
+}
+function linkField(name, href) {
+  const label = document.createElement('strong');
+  label.textContent = name;
+  const content = document.createElement('p');
+  const link = document.createElement('a');
+  link.href = href;
+  link.rel = 'noreferrer';
+  link.textContent = href;
+  content.append(link);
+  details.append(label, content);
+}
+function showSource(item) {
+  const trace = data.traces && data.traces[item.iri];
+  if (!trace) return;
+  if (trace.clauseNumber) field('Clause', trace.clauseNumber);
+  if (trace.locator) field('Locator', trace.locator);
+  if (trace.digest) field('Source digest', trace.digest);
+  if (trace.cachePath) field('Cache path', trace.cachePath);
+  if (trace.canonicalUrl) linkField('Canonical URL', trace.canonicalUrl);
+  if (trace.note) field('Cache', trace.note);
+  if (trace.sectionText) field('Section', trace.sectionText);
 }
 function setBox(box) {
   svg.setAttribute('viewBox', [box.x, box.y, box.width, box.height].join(' '));
@@ -184,9 +208,9 @@ document.getElementById('download').addEventListener('click', () => {
 loadView(viewSelect.value);
 `;
 
-export function renderHtml(title: string, views: RenderedView[]): string {
+export function renderHtml(title: string, views: RenderedView[], traces: Record<string, SourceTrace> = {}): string {
   if (views.length === 0) throw new Error('HTML requires at least one view.');
-  const data = JSON.stringify({ views }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const data = JSON.stringify({ views, traces }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const hash = createHash('sha256').update(script).digest('base64');
   return `<!doctype html>
 <html lang="en">
@@ -212,6 +236,7 @@ aside{overflow:auto;border-left:1px solid #dce2e9;background:#fafbfd;padding:20p
 aside h2{font-size:14px;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.05em;color:#475569}
 #search{width:100%;margin-top:8px}#results{display:grid;gap:5px;max-height:230px;overflow:auto;margin-top:8px}
 #results button{text-align:left;font-size:12px}#details p,#limitations p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:5px 0 14px}
+aside a{color:#3267b1}
 details{border-top:1px solid #dce2e9;margin-top:20px;padding-top:16px}summary{cursor:pointer;font-weight:600}
 #limitations{padding-left:18px}#limitations li{margin-top:18px}.legend{font-size:12px;line-height:1.7;color:#64748b}
 footer{padding:8px 22px;border-top:1px solid #dce2e9;font-size:12px;background:#fff;color:#64748b}

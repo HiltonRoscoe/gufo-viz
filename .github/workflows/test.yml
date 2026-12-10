@@ -40,7 +40,9 @@ jobs:
           fi
           curl -fL --retry 3 -o "$root/archive" "$url"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            unzip -q "$root/archive" -d "$root"
+            # Git bash has neither unzip nor a tar that reads zip. jar is on PATH
+            # from setup-java, and root is a Unix path so jar does not see D: as a host.
+            (cd "$root" && jar xf archive)
           else
             tar -xf "$root/archive" -C "$root"
           fi
